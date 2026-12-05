@@ -10,7 +10,7 @@
      "allowedOrigins": "https://omnyaatef22.github.io"
     }
    },
-   "id": "952a2a25-cafa-4e29-8a5b-994ba7391c01",
+   "id": "e9533568-1328-4add-a204-fd7750e94ad5",
    "name": "Review Request",
    "type": "n8n-nodes-base.webhook",
    "typeVersion": 2,
@@ -18,13 +18,13 @@
     0,
     0
    ],
-   "webhookId": "020241e9-7d63-48a9-97bc-e66018568157"
+   "webhookId": "eb8ee9df-2f4a-4758-be05-9777d6d4266a"
   },
   {
    "parameters": {
     "jsCode": "// Protects the Gemini quota: at most 20 website reviews per hour.\nconst LIMIT = 20;\nconst st = $getWorkflowStaticData('global');\nconst hour = $now.toFormat('yyyy-MM-dd-HH');\nif (st.hour !== hour) { st.hour = hour; st.count = 0; }\nif (st.count >= LIMIT) return [{ json: { ok: false, error: 'The demo is busy right now. Please try again in an hour.' } }];\nst.count += 1;\nconst b = $json.body || {};\nreturn [{ json: { ok: true, pdf_b64: String(b.pdf || ''), file_name: String(b.name || 'contract.pdf').slice(0, 120) } }];"
    },
-   "id": "300b109a-6ca9-4f96-b184-763977969756",
+   "id": "769f55f5-2ff9-4780-80f7-44080354da67",
    "name": "Check Upload",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -44,7 +44,7 @@
      },
      "conditions": [
       {
-       "id": "4dcb1f0d-6f42-41d5-b76c-96b8a473bf90",
+       "id": "1f832eda-9f75-4cf4-b9c5-a5635fa664eb",
        "leftValue": "={{ $json.ok }}",
        "rightValue": "",
        "operator": {
@@ -58,7 +58,7 @@
     },
     "options": {}
    },
-   "id": "f5b7e973-8097-45e1-baaa-84caace5c115",
+   "id": "2ddb9971-6118-4b22-aa35-7b01f7958dad",
    "name": "Allowed?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -144,7 +144,7 @@
      "waitForSubWorkflow": true
     }
    },
-   "id": "5148631f-c796-4177-bdaa-cf1b3cf3d5ca",
+   "id": "3f35b646-942d-451d-991c-ad3aea3b4f74",
    "name": "Review Contract",
    "type": "n8n-nodes-base.executeWorkflow",
    "typeVersion": 1.3,
@@ -164,7 +164,7 @@
      },
      "conditions": [
       {
-       "id": "c7118db7-73a6-442e-bce2-508de1654e86",
+       "id": "1f91f108-9dbb-436a-ae00-c86723cdd1dc",
        "leftValue": "={{ $json.ok }}",
        "rightValue": "",
        "operator": {
@@ -178,7 +178,7 @@
     },
     "options": {}
    },
-   "id": "60fbd2a2-7e8e-42fd-9119-c3365a3689d8",
+   "id": "f7e5ce33-7241-432e-b66d-20a63d35ae0a",
    "name": "Reviewed?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -191,7 +191,7 @@
    "parameters": {
     "jsCode": "// Website reviews are logged for the public portfolio only: no token, no names, never sent to legal.\nconst r = $json.review;\nreturn [{ json: { contract_id: r.contract_id, received_at: r.received_at, source: 'website', submitted_by: '', submitter_email: '', file_name: r.file_name,\n  title: r.title, contract_type: r.contract_type, parties: '', effective_date: r.effective_date, end_date: r.end_date, auto_renewal: r.auto_renewal ? 'yes' : 'no',\n  notice_days: r.notice_days, value: r.value, currency: r.currency, governing_law: r.governing_law, risk_score: r.risk_score, risk_level: r.risk_level,\n  high_flags: r.high_flags, status: 'website_demo', decision: '', decided_at: '', token: '', summary: r.summary.join(' ') } }];"
    },
-   "id": "d0d56db0-9233-4f31-b80e-4990755598fe",
+   "id": "f7346114-4747-4be6-89df-7d2da5c02339",
    "name": "Demo Row",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -225,7 +225,7 @@
      "useAppend": true
     }
    },
-   "id": "1fae9f54-665a-40d1-971e-a92cbb32fb39",
+   "id": "56269759-357a-464b-8fec-22ca37c60b62",
    "name": "Log Demo Review",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -243,7 +243,7 @@
    "parameters": {
     "jsCode": "const r = { ...$('Reviewed?').first().json.review };\ndelete r.token; delete r.submitter_email; delete r.submitted_by;\nreturn [{ json: { ok: true, review: r } }];"
    },
-   "id": "3cbd3ded-7108-41d0-a8e7-bd23effb4c4d",
+   "id": "58d83008-8da1-4376-8755-574912895771",
    "name": "Public Result",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -267,7 +267,7 @@
      }
     }
    },
-   "id": "757d84f6-3c31-4d73-9ff4-ea11a8686f1a",
+   "id": "1f83a6d0-4784-4ba1-9da6-8be44a82cec2",
    "name": "Send Review",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,
@@ -280,7 +280,7 @@
    "parameters": {
     "jsCode": "return [{ json: { ok: false, error: $json.error || 'Something went wrong.' } }];"
    },
-   "id": "17f93040-e080-4dfd-ad1e-9ed635801244",
+   "id": "baca486c-d10b-4ef2-bcdc-7c22ece17207",
    "name": "Problem",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -304,7 +304,7 @@
      }
     }
    },
-   "id": "74ebd1af-3a1e-4462-8ca9-0057eb90b00b",
+   "id": "4c49d6f2-0dac-45c5-89f1-4efa1df43467",
    "name": "Send Problem",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,
@@ -322,7 +322,7 @@
      "allowedOrigins": "https://omnyaatef22.github.io"
     }
    },
-   "id": "951d1daa-56d2-4ce4-a9af-7ee61d84e64a",
+   "id": "a118ae5c-db5c-4959-a256-fbbdeb154dc6",
    "name": "Portfolio Request",
    "type": "n8n-nodes-base.webhook",
    "typeVersion": 2,
@@ -330,7 +330,7 @@
     0,
     380
    ],
-   "webhookId": "a1842bff-bbf3-4f5c-98f2-5e43a2981b7b"
+   "webhookId": "90dfa230-4be3-482b-ae8d-d51e54f20b65"
   },
   {
    "parameters": {
@@ -346,7 +346,7 @@
     },
     "options": {}
    },
-   "id": "e24a214a-84b2-4c7d-97f2-42e4ca7ab1a6",
+   "id": "fd178a0a-3727-4878-8d71-92a77193388a",
    "name": "Read Contracts",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -376,7 +376,7 @@
     },
     "options": {}
    },
-   "id": "7258a0a6-5759-476d-831e-96ef502ff8a7",
+   "id": "f5a9194d-8c79-4f5f-b4f5-a32d89eb99b1",
    "name": "Read Clauses",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -406,7 +406,7 @@
     },
     "options": {}
    },
-   "id": "a8acd3fd-d65c-4e47-9c76-82f9855e4db0",
+   "id": "4b3a0f2f-3988-4663-a7b0-053f0bd4f1ed",
    "name": "Read Playbook",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -426,7 +426,7 @@
    "parameters": {
     "jsCode": "// Public, anonymous numbers for the website. No names, emails, parties or tokens leave n8n.\nconst all = $('Read Contracts').all().map(i => i.json).filter(c => c.contract_id);\nconst count = (arr, k) => arr.reduce((m, x) => (m[x[k]] = (m[x[k]] || 0) + 1, m), {});\nconst ids = new Set(all.map(c => c.contract_id));\nconst clauses = $('Read Clauses').all().map(i => i.json).filter(c => ids.has(c.contract_id));\nconst flags = count(clauses.filter(c => c.risk === 'high'), 'clause_type');\nconst scores = all.map(c => Number(c.risk_score)).filter(Number.isFinite);\nreturn [{ json: {\n  ok: true, updated: $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm'),\n  total: all.length, by_risk: count(all, 'risk_level'), by_status: count(all, 'status'),\n  avg_score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,\n  clauses_checked: clauses.length,\n  top_flags: Object.entries(flags).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([type, n]) => ({ type, n })),\n  recent: all.slice(-8).reverse().map(c => ({ type: c.contract_type || 'Contract', risk_level: c.risk_level, risk_score: Number(c.risk_score) || 0, date: String(c.received_at).slice(0, 10), status: c.status })),\n  playbook: $('Read Playbook').all().map(i => i.json).filter(r => r.clause_type).map(r => ({ clause_type: r.clause_type, standard: r.company_standard, red_line: r.red_line, risk: r.risk_if_breached }))\n} }];"
    },
-   "id": "e23d421e-54b2-4197-a0cb-586ad348d1c3",
+   "id": "53dac816-13a5-4931-9936-9227f9fd1930",
    "name": "Build Portfolio",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -450,7 +450,7 @@
      }
     }
    },
-   "id": "320dbba8-aead-4b8b-9acc-3b34065159e7",
+   "id": "1b844eea-9880-4155-84de-3c2f3cc74722",
    "name": "Send Portfolio",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,

@@ -3,7 +3,7 @@
  "nodes": [
   {
    "parameters": {},
-   "id": "22bf108b-3d85-4a5c-acd7-38e21842c68b",
+   "id": "6a447ed8-5652-48bf-82aa-c01cb7fdde70",
    "name": "Run Setup",
    "type": "n8n-nodes-base.manualTrigger",
    "typeVersion": 1,
@@ -20,7 +20,7 @@
     "nodeCredentialType": "gmailOAuth2",
     "options": {}
    },
-   "id": "ce5900ef-4e57-4ffe-9d49-69a633bcf504",
+   "id": "b200b125-2462-4b5f-8896-fc35fa5ae456",
    "name": "Get Gmail Address",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -46,7 +46,7 @@
     "jsonBody": "{\"properties\": {\"title\": \"Aqd \\u00b7 Contract Review Desk\", \"timeZone\": \"Africa/Cairo\"}, \"sheets\": [{\"properties\": {\"title\": \"Contracts\", \"gridProperties\": {\"frozenRowCount\": 1}}}, {\"properties\": {\"title\": \"Clauses\", \"gridProperties\": {\"frozenRowCount\": 1}}}, {\"properties\": {\"title\": \"Obligations\", \"gridProperties\": {\"frozenRowCount\": 1}}}, {\"properties\": {\"title\": \"Playbook\", \"gridProperties\": {\"frozenRowCount\": 1}}}, {\"properties\": {\"title\": \"Settings\", \"gridProperties\": {\"frozenRowCount\": 1}}}, {\"properties\": {\"title\": \"Errors\", \"gridProperties\": {\"frozenRowCount\": 1}}}]}",
     "options": {}
    },
-   "id": "cc03b2dd-0d5c-4569-b59f-95bf3f5b157c",
+   "id": "7fec1c54-c18f-4eb4-9dd3-06442e5d3543",
    "name": "Create Spreadsheet",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -64,7 +64,7 @@
    "parameters": {
     "jsCode": "// Header rows for every tab, the company playbook the AI reviews against, and the settings.\nconst TABS = {\"Contracts\": [\"contract_id\", \"received_at\", \"source\", \"submitted_by\", \"submitter_email\", \"file_name\", \"title\", \"contract_type\", \"parties\", \"effective_date\", \"end_date\", \"auto_renewal\", \"notice_days\", \"value\", \"currency\", \"governing_law\", \"risk_score\", \"risk_level\", \"high_flags\", \"status\", \"decision\", \"decided_at\", \"token\", \"summary\"], \"Clauses\": [\"contract_id\", \"clause_no\", \"clause_type\", \"reference\", \"risk\", \"excerpt\", \"summary\", \"issue\", \"suggested_redline\"], \"Obligations\": [\"obligation_id\", \"contract_id\", \"party\", \"obligation\", \"due_date\", \"recurring\", \"status\", \"last_reminded\"], \"Playbook\": [\"clause_type\", \"company_standard\", \"red_line\", \"risk_if_breached\"], \"Settings\": [\"key\", \"value\"], \"Errors\": [\"time\", \"workflow\", \"node\", \"message\"]};\nconst PLAYBOOK = [[\"Liability\", \"Liability is capped at the total contract value.\", \"Unlimited or uncapped liability for us.\", \"high\"], [\"Payment terms\", \"We pay within 30 to 60 days of a valid invoice.\", \"Payment due in under 15 days, or more than 30% paid upfront.\", \"medium\"], [\"Auto-renewal\", \"Renewal only by written agreement, or with at least 30 days' notice to cancel.\", \"Automatic renewal with less than 30 days' notice.\", \"high\"], [\"Termination\", \"Either party may terminate for convenience with 30 days' notice.\", \"No termination right for us, or a termination fee above 10%.\", \"high\"], [\"Penalties\", \"Late penalties are capped at 10% of the contract value.\", \"Uncapped penalties, or penalties above 10%.\", \"medium\"], [\"Governing law\", \"Egyptian law, with Cairo courts or CRCICA arbitration.\", \"Foreign law or foreign courts.\", \"medium\"], [\"Confidentiality\", \"Mutual confidentiality for 2 to 5 years.\", \"Confidentiality that binds only us.\", \"medium\"], [\"Intellectual property\", \"We own the deliverables created for us.\", \"The supplier keeps ownership of deliverables made for us.\", \"high\"], [\"Data protection\", \"Personal data is handled under Egypt's Personal Data Protection Law (No. 151 of 2020).\", \"Personal data is shared with no data-protection clause.\", \"high\"], [\"Exclusivity\", \"No exclusivity.\", \"Exclusivity that binds us.\", \"medium\"]];\nconst email = $('Get Gmail Address').first().json.emailAddress || 'omnya22@outlook.com';\nconst settings = [\n  ['company_name', 'OMNA Trading'],\n  ['legal_email', email],\n  ['telegram_chat_id', ''],\n  ['n8n_base', 'https://zesty-charting-overflow.ngrok-free.dev/'],\n  ['site_url', 'https://omnyaatef22.github.io/OMNA-Aqd/'],\n  ['auto_clear_below', '30'],\n];\nconst data = Object.entries(TABS).map(([t, cols]) => ({ range: t + '!A1', values: [cols] }));\ndata.push({ range: 'Playbook!A2', values: PLAYBOOK });\ndata.push({ range: 'Settings!A2', values: settings });\nconst sheet = $('Create Spreadsheet').first().json;\nreturn [{ json: { spreadsheetId: sheet.spreadsheetId, url: sheet.spreadsheetUrl, body: { valueInputOption: 'RAW', data } } }];"
    },
-   "id": "43b5907a-c7c5-4a27-89ea-cc847b4ec6cc",
+   "id": "e83dfad2-1fb9-41ac-8526-f9ebd88a4945",
    "name": "Build Starting Data",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -84,7 +84,7 @@
     "jsonBody": "={{ JSON.stringify($json.body) }}",
     "options": {}
    },
-   "id": "c995cf64-af0d-4841-ac2c-2b6746423061",
+   "id": "0acf1afd-9c46-4548-8c7b-0b0b76e88ff0",
    "name": "Fill Tabs",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -102,7 +102,7 @@
    "parameters": {
     "jsCode": "return [{ json: { spreadsheetId: $('Build Starting Data').first().json.spreadsheetId, url: $('Build Starting Data').first().json.url } }];"
    },
-   "id": "f954223c-d232-48f0-9a3f-3e5d0a21b97d",
+   "id": "2327d9d3-1011-4ad2-8c4b-0986a5e244f6",
    "name": "Spreadsheet Ready",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
