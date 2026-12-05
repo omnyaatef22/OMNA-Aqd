@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aqd · AI Contract Review Desk · OMNA</title>
+<meta name="description" content="Aqd reads every clause of a contract (Arabic or English, even scanned), checks it against the company playbook, scores the risk, suggests redlines and tracks the deadlines. Built with n8n by OMNA.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Amiri:wght@700&display=swap">
+<style>
+:root{
+  --paper:#F4EFE6; --sheet:#FFFDF8; --ink:#1E2A3A; --muted:#5C6676; --line:#E2D8C6; --line2:#D3C5AC;
+  --seal:#8C2F39; --gold:#B08D57; --hi:#C0392B; --md:#B9770E; --lo:#1E8449; --hi-bg:#FBEAE7; --md-bg:#FBF1DE; --lo-bg:#E7F4EC;
+  --serif:"Newsreader",Georgia,serif; --sans:"Inter","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(rgba(30,42,58,.06) 1px,transparent 1px);background-size:3px 3px;z-index:-1}
+a{color:var(--seal)} h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0} .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.kick{display:inline-flex;align-items:center;gap:12px;font:500 .72rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--seal)}
+.kick::before{content:"";width:34px;height:1px;background:var(--seal)}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:rgba(244,239,230,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 1.05rem/1 var(--sans)}
+.brand small{font-weight:400;color:var(--muted)}
+.top nav{display:flex;gap:18px;margin-left:auto;font-size:.9rem}
+.top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);font:500 .72rem/1 var(--mono);color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#A0A0A0}
+.live.on i{background:var(--lo);box-shadow:0 0 0 4px rgba(30,132,73,.15)}
+.live.off i{background:var(--md)}
+/* hero */
+.hero{padding:70px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:50px;align-items:center}
+.hero h1{margin-top:22px;font-size:clamp(3rem,6.4vw,5.4rem);line-height:.98;letter-spacing:-.02em}
+.hero h1 em{color:var(--seal);font-style:italic}
+.hero .lede{margin-top:22px;max-width:52ch;font-size:1.12rem;color:var(--muted)}
+.hero .lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:4px;font:600 .95rem/1 var(--sans);text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.main{background:var(--ink);color:var(--sheet)} .btn.main:hover{background:var(--seal);border-color:var(--seal)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.facts b{display:block;font:500 2rem/1 var(--serif)} .facts span{font:500 .7rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.doc{position:relative;padding:38px 40px 46px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(30,42,58,.55),12px 12px 0 -1px var(--paper),12px 12px 0 0 var(--line);transform:rotate(1.2deg)}
+.doc h4{margin:0;text-align:center;font:600 1.15rem/1.2 var(--serif)}
+.doc .sub{text-align:center;font:500 .66rem/1 var(--mono);letter-spacing:.16em;color:var(--muted);margin:8px 0 18px}
+.doc p{position:relative;font:400 .9rem/1.65 var(--serif);color:#3B4656;margin-bottom:10px;padding-left:12px;border-left:3px solid transparent}
+.doc p b{font-weight:600;color:var(--ink)}
+.doc p.mk{animation:mk 9s infinite}
+.doc p.mk.h{--c:var(--hi);--b:var(--hi-bg)} .doc p.mk.m{--c:var(--md);--b:var(--md-bg);animation-delay:1.5s} .doc p.mk.l{--c:var(--lo);--b:var(--lo-bg);animation-delay:3s}
+@keyframes mk{0%,12%{background:transparent;border-left-color:transparent}20%,85%{background:var(--b);border-left-color:var(--c)}100%{background:transparent;border-left-color:transparent}}
+.doc .note{position:absolute;font:italic 500 .82rem/1.3 var(--serif);color:var(--hi);right:-26px;top:118px;transform:rotate(-4deg);background:var(--sheet);padding:4px 8px;border:1px solid var(--hi);border-radius:3px}
+.doc .note.g{color:var(--lo);border-color:var(--lo);top:auto;bottom:86px;right:-18px;transform:rotate(3deg)}
+.seal{position:absolute;left:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#B24452,var(--seal) 60%,#6A1F28);color:#F6E3D3;font:700 2.2rem/1 "Amiri",serif;box-shadow:0 10px 20px -8px rgba(106,31,40,.7),inset 0 0 0 6px rgba(255,255,255,.08),inset 0 0 0 9px rgba(0,0,0,.12);transform:rotate(-10deg)}
+/* sections */
+section.band{padding:80px 0;border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 40px;margin-bottom:34px}
+.head h2{font-size:clamp(2.2rem,4.4vw,3.4rem);margin-top:14px}
+.head h2 em{font-style:italic;color:var(--seal)}
+.head p{max-width:50ch;color:var(--muted)}
+/* review */
+.desk{display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px;align-items:start}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:4px}
+.up{padding:22px;position:sticky;top:84px}
+.drop{display:grid;place-items:center;gap:8px;text-align:center;padding:30px 18px;border:1.5px dashed var(--line2);border-radius:4px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--seal);background:#FBF6EE}
+.drop b{font:500 1.15rem/1.2 var(--serif)} .drop span{font-size:.84rem;color:var(--muted)}
+.drop svg{width:38px;height:38px;color:var(--seal)}
+.or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font:500 .68rem/1 var(--mono);letter-spacing:.16em;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.sample{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-top:8px;border:1px solid var(--line);border-radius:4px;background:#FBF8F1;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .2s}
+.sample:hover{border-color:var(--ink)}
+.sample i{flex:none;width:10px;height:10px;border-radius:50%}
+.sample b{display:block;font-size:.92rem;font-weight:600}.sample small{color:var(--muted);font-size:.8rem}
+.fine{margin-top:16px;font-size:.78rem;color:var(--muted);line-height:1.5}
+.sheet{min-height:560px;padding:36px 40px 40px;position:relative;scroll-margin-top:80px}
+.empty{display:grid;place-items:center;text-align:center;min-height:480px;color:var(--muted)}
+.empty h3{font-size:1.8rem;color:var(--ink);margin-bottom:8px}
+.steps{list-style:none;margin:30px auto 0;padding:0;max-width:340px;text-align:left}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--muted);transition:color .3s}
+.steps li i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.steps li.on{color:var(--ink)} .steps li.on i{border-color:var(--seal);border-top-color:transparent;animation:spin 1s linear infinite}
+.steps li.done{color:var(--ink)} .steps li.done i{border-color:var(--lo);background:var(--lo)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rtop{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+.rtop small{font:500 .7rem/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.rtop h3{margin-top:8px;font-size:2rem}
+.rtop .ty{margin-top:6px;color:var(--muted)}
+.gauge{position:relative;width:150px;text-align:center}
+.gauge svg{width:150px;height:84px}
+.gauge b{position:absolute;left:0;right:0;top:34px;font:500 2.4rem/1 var(--serif)}
+.gauge span{display:block;margin-top:2px;font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.stamp{display:inline-block;margin-top:14px;padding:7px 12px;border:3px double currentColor;font:700 1rem/1 var(--mono);letter-spacing:.12em;transform:rotate(-8deg);opacity:.85;background:rgba(255,253,248,.7)}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:22px 0;border:1px solid var(--line)}
+.terms div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.terms div:nth-child(3n){border-right:0}
+.terms small{display:block;font:500 .66rem/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.terms b{display:block;margin-top:6px;font:500 1.02rem/1.3 var(--serif)}
+.sum{margin:0 0 22px;padding-left:18px;font:400 1.02rem/1.6 var(--serif)}
+.cl{position:relative;padding:16px 18px 16px 22px;margin-bottom:12px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--b);border-radius:2px}
+.cl.high{--c:var(--hi);--b:var(--hi-bg)} .cl.medium{--c:var(--md);--b:var(--md-bg)} .cl.low{--c:var(--lo);--b:#F7FBF8}
+.cl header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.cl header b{font:600 1.05rem/1.2 var(--sans)}
+.cl header .tag{font:600 .66rem/1 var(--mono);letter-spacing:.12em;padding:4px 7px;border-radius:2px;color:#fff;background:var(--c)}
+.cl header small{color:var(--muted);font:500 .74rem/1 var(--mono)}
+.cl q{display:block;margin-top:10px;font:italic 400 .98rem/1.6 var(--serif);color:#3B4656;quotes:"“" "”"}
+.cl .iss{margin-top:8px;font-size:.9rem;color:var(--c);font-weight:500}
+.cl .red{margin-top:10px;padding:10px 12px;background:var(--sheet);border:1px dashed var(--line2);font:400 .95rem/1.6 var(--serif)}
+.cl .red del{color:var(--hi);text-decoration-thickness:1.5px;background:rgba(192,57,43,.06)}
+.cl .red ins{color:var(--lo);text-decoration:none;background:rgba(30,132,73,.08);border-bottom:1.5px solid var(--lo)}
+.cl .red small{display:block;margin-bottom:6px;font:500 .64rem/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+.miss{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}
+.miss span{padding:6px 10px;border:1px dashed var(--hi);color:var(--hi);font-size:.84rem;border-radius:2px;background:var(--sheet)}
+.sub2{margin:26px 0 12px;font:500 1.3rem/1.2 var(--serif)}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line2)}
+.tl li{position:relative;padding:4px 0 14px 20px}
+.tl li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--sheet);border:2px solid var(--seal)}
+.tl small{font:500 .72rem/1 var(--mono);color:var(--seal)}
+.tl div{font-size:.95rem}
+.err{padding:16px 18px;border:1px solid var(--hi);background:var(--hi-bg);color:#7A231A;border-radius:3px;margin-bottom:16px}
+.rec{margin-bottom:16px;padding:10px 14px;border:1px solid var(--md);background:var(--md-bg);font-size:.86rem;border-radius:3px}
+/* portfolio */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--ink);background:var(--sheet)}
+.stats div{padding:22px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats b{display:block;font:500 2.8rem/1 var(--serif)}
+.stats span{font:500 .7rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bar{display:flex;height:14px;margin-top:12px;border-radius:2px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.pgrid .panel{padding:22px 24px}
+.pgrid h3{font-size:1.35rem;margin-bottom:12px}
+.flag{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.flag .b{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.flag .b i{display:block;height:100%;background:var(--hi)}
+table.rc{width:100%;border-collapse:collapse;font-size:.9rem}
+table.rc td{padding:9px 6px;border-bottom:1px dashed var(--line)}
+table.rc td:last-child{text-align:right;font-family:var(--mono);font-size:.8rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.upd{margin-top:14px;font:500 .72rem/1 var(--mono);color:var(--muted)}
+/* playbook */
+table.pb{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line)}
+table.pb th{padding:12px 14px;text-align:left;font:500 .68rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink)}
+table.pb td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.93rem}
+table.pb td:first-child{font:500 1.08rem/1.3 var(--serif)}
+table.pb td.r{color:var(--hi)}
+.rk{font:600 .64rem/1 var(--mono);letter-spacing:.1em;padding:4px 7px;border-radius:2px;color:#fff}
+/* how */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--ink);background:var(--sheet)}
+.flow div{position:relative;padding:22px 20px 24px;border-right:1px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow .n{font:500 .7rem/1 var(--mono);letter-spacing:.14em;color:var(--seal)}
+.flow h3{margin-top:10px;font-size:1.25rem}
+.flow p{margin-top:8px;font-size:.88rem;color:var(--muted)}
+.flow .c{margin-top:14px;font:500 .72rem/1 var(--mono);color:var(--ink)}
+.flow a{font-size:.82rem}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
+.why div{padding-top:16px;border-top:2px solid var(--ink)}
+.why b{font:500 1.15rem/1.3 var(--serif)} .why p{margin-top:6px;font-size:.92rem;color:var(--muted)}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+@media (max-width:980px){.hero .wrap,.desk,.pgrid{grid-template-columns:1fr}.up{position:static}.flow{grid-template-columns:1fr 1fr}.flow div{border-bottom:1px solid var(--line)}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid var(--line)}.why{grid-template-columns:1fr}.top nav{display:none}.doc{transform:none;margin:0 10px}.doc .note{right:-6px}}
+@media (max-width:600px){.brand small{display:none}.live{font-size:.6rem;padding:5px 9px}.top .wrap{gap:10px}.sheet{padding:24px 18px}.terms{grid-template-columns:1fr 1fr}.terms div:nth-child(3n){border-right:1px solid var(--line)}.terms div:nth-child(2n){border-right:0}.rtop{grid-template-columns:1fr}.flow{grid-template-columns:1fr}table.pb td:nth-child(2){display:none}table.pb th:nth-child(2){display:none}table.pb td,table.pb th{padding:10px 8px}.seal{width:80px;height:80px;font-size:1.6rem;left:-10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://omnyaatef22.github.io/OMNA-Automation-Projects/"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="14" cy="16" r="10" fill="none" stroke="#1E2A3A" stroke-width="3.4"/><circle cx="23.5" cy="7" r="4.2" fill="#FF6B2C"/></svg>OMNA <small>/ Aqd</small></a>
+  <nav><a href="#review">Review</a><a href="#portfolio">Portfolio</a><a href="#playbook">Playbook</a><a href="#how">How it works</a></nav>
+  <span class="live" id="live"><i></i><span>checking n8n…</span></span>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="kick">OMNA Automation Studio · Legal</span>
+    <h1>Read every clause<br><em>before you sign.</em></h1>
+    <p class="lede"><b>Aqd</b> (عقد) reviews contracts in Arabic or English, even scanned ones. It checks every clause against the company's own playbook, scores the risk, writes the redlines, sends the risky ones to legal for a decision and reminds everyone before deadlines.</p>
+    <div class="cta"><a class="btn main" href="#review">Review a contract now</a><a class="btn" href="#how">See the workflows</a></div>
+    <div class="facts"><div><b>5</b><span>n8n workflows</span></div><div><b>85</b><span>nodes</span></div><div><b>10</b><span>playbook rules</span></div><div><b>~10 s</b><span>per contract</span></div></div>
+  </div>
+  <div class="doc" aria-hidden="true">
+    <h4>Software Services Agreement</h4><div class="sub">SAMPLE · CLAUSES 1–5</div>
+    <p class="mk h"><b>1. Term.</b> It renews automatically unless the Customer gives notice at least ten (10) days before the end of the term.</p>
+    <p class="mk m"><b>2. Payment.</b> The Customer shall pay 50% of the annual fee upfront on signature.</p>
+    <p><b>3. Scope.</b> The Supplier will provide a hosted customer-support platform, setup and maintenance services.</p>
+    <p class="mk l"><b>4. Confidentiality.</b> Both parties shall keep each other's information confidential for three (3) years.</p>
+    <p><b>5. Notices.</b> Notices are given in writing to the addresses above.</p>
+    <span class="note">10 days ✗ playbook: 30</span><span class="note g">meets playbook ✓</span>
+    <span class="seal">عقد</span>
+  </div>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+  <div class="head"><div><span class="kick">Live demo · runs on n8n</span><h2>Review a contract, <em>clause by clause.</em></h2></div>
+    <p>Drop a PDF, or try one of the two sample contracts. The file goes to the real Aqd workflow on n8n, Gemini reads it against the playbook, and the result comes back here.</p></div>
+  <div class="desk">
+    <div class="panel up">
+      <label class="drop" id="drop"><input type="file" id="file" accept="application/pdf" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>
+        <b>Drop a contract PDF</b><span>or click to choose · up to 4 MB · Arabic or English</span></label>
+      <div class="or">OR TRY A SAMPLE</div>
+      <button class="sample" data-s="risky" type="button"><i style="background:var(--hi)"></i><div><b>Software Services Agreement</b><small>A risky one, with 10 planted traps</small></div></button>
+      <button class="sample" data-s="balanced" type="button"><i style="background:var(--lo)"></i><div><b>Office Supplies Agreement</b><small>A balanced one that meets the playbook</small></div></button>
+      <p class="fine">Please don't upload a real confidential contract here. Website reviews are logged for the public portfolio without names or emails, and are never sent to legal. Samples are fictional.</p>
+    </div>
+    <div class="panel sheet" id="sheet" aria-live="polite">
+      <div class="empty"><div><h3>The review appears here</h3><p>Clause-by-clause risk, suggested redlines, key terms and every deadline.</p>
+        <ol class="steps" id="steps"><li><i></i>Reading the PDF</li><li><i></i>Finding the clauses</li><li><i></i>Checking 10 playbook rules</li><li><i></i>Scoring and writing redlines</li></ol></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="portfolio"><div class="wrap">
+  <div class="head"><div><span class="kick">Live portfolio · from the Aqd sheet</span><h2>Every review, <em>counted.</em></h2></div>
+    <p>These numbers come straight from the Aqd Google Sheet through an n8n webhook. Only anonymous figures leave n8n: no names, parties or emails.</p></div>
+  <div class="stats"><div><b id="pTotal">—</b><span>contracts reviewed</span></div><div><b id="pAvg">—</b><span>average risk score</span></div><div><b id="pClauses">—</b><span>clauses checked</span></div><div><span>risk mix</span><div class="bar" id="pBar"></div><div class="upd" id="pMix"></div></div></div>
+  <div class="pgrid">
+    <div class="panel"><h3>Most common red flags</h3><div id="pFlags"><p class="upd">Loading…</p></div></div>
+    <div class="panel"><h3>Latest reviews</h3><table class="rc" id="pRecent"><tr><td class="upd">Loading…</td></tr></table></div>
+  </div>
+  <p class="upd" id="pUpd"></p>
+</div></section>
+
+<section class="band" id="playbook"><div class="wrap">
+  <div class="head"><div><span class="kick">The company playbook</span><h2>The rules the AI <em>reviews against.</em></h2></div>
+    <p>Legal owns these rules in the Playbook tab of the sheet. Change a rule there, and the next review follows it. No code changes needed.</p></div>
+  <table class="pb"><thead><tr><th>Clause</th><th>Company standard</th><th>Red line</th><th>Risk</th></tr></thead><tbody id="pb"></tbody></table>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="head"><div><span class="kick">Under the hood · n8n</span><h2>Five workflows, <em>one legal desk.</em></h2></div>
+    <p>Each step is a real n8n workflow running on OMNA's server. Download any of them and import it into your own n8n.</p></div>
+  <div class="flow">
+    <div><span class="n">AQD 0</span><h3>One-time setup</h3><p>Creates the Google Sheet with six tabs: contracts, clauses, obligations, playbook, settings and errors.</p><div class="c">6 nodes</div><a href="aqd-0-setup.json" download>Download JSON</a></div>
+    <div><span class="n">AQD 1</span><h3>Review engine</h3><p>Checks the PDF, sends it to Gemini with the playbook, validates the answer and computes the risk score.</p><div class="c">9 nodes · sub-workflow</div><a href="aqd-1-review-engine.json" download>Download JSON</a></div>
+    <div><span class="n">AQD 2</span><h3>Intake & decisions</h3><p>A staff form files the contract, clauses and deadlines, then emails legal with Approve, Changes or Reject links that ask for confirmation.</p><div class="c">32 nodes</div><a href="aqd-2-intake-filing-decisions.json" download>Download JSON</a></div>
+    <div><span class="n">AQD 3</span><h3>Deadlines & reports</h3><p>Every morning it sends reminders 30, 7 and 1 days before deadlines, and renewal-notice warnings. Sunday brings a portfolio report. It also logs every error.</p><div class="c">21 nodes</div><a href="aqd-3-deadlines-reports-errors.json" download>Download JSON</a></div>
+    <div><span class="n">AQD 4</span><h3>Website API</h3><p>The webhooks behind this page: a rate-limited live review and the anonymous portfolio.</p><div class="c">17 nodes</div><a href="aqd-4-website-live-api.json" download>Download JSON</a></div>
+  </div>
+  <div class="why">
+    <div><b>Reads what people actually sign</b><p>Gemini receives the PDF itself, so scanned pages and Arabic contracts work. Code then checks every answer before anything is saved.</p></div>
+    <div><b>Humans make the call</b><p>Low-risk contracts are cleared automatically. Everything else waits for legal, and each decision link opens a confirmation page, so email scanners can't approve by accident.</p></div>
+    <div><b>Nothing is forgotten</b><p>Payments, deliveries and renewal-notice dates become reminders, so a 10-day auto-renewal window never slips by.</p></div>
+  </div>
+  <p class="cta"><a class="btn" href="https://zesty-charting-overflow.ngrok-free.dev/form/aqd-submit" target="_blank" rel="noopener">Open the staff intake form ↗</a></p>
+</div></section>
+
+<footer><div class="wrap"><span>Aqd · part of <a href="https://omnyaatef22.github.io/OMNA-Automation-Projects/">OMNA Automation Studio</a> · built with n8n by Omneya</span><span>Live features work while the OMNA n8n server is online.</span></div></footer>
+
+<script>
+const API = 'https://zesty-charting-overflow.ngrok-free.dev/webhook/';
+const H = { 'ngrok-skip-browser-warning': '1' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const COL = { high: 'var(--hi)', medium: 'var(--md)', low: 'var(--lo)' };
+const PLAYBOOK = [["Liability","Liability is capped at the total contract value.","Unlimited or uncapped liability for us.","high"],["Payment terms","We pay within 30 to 60 days of a valid invoice.","Payment due in under 15 days, or more than 30% paid upfront.","medium"],["Auto-renewal","Renewal only by written agreement, or with at least 30 days' notice to cancel.","Automatic renewal with less than 30 days' notice.","high"],["Termination","Either party may terminate for convenience with 30 days' notice.","No termination right for us, or a termination fee above 10%.","high"],["Penalties","Late penalties are capped at 10% of the contract value.","Uncapped penalties, or penalties above 10%.","medium"],["Governing law","Egyptian law, with Cairo courts or CRCICA arbitration.","Foreign law or foreign courts.","medium"],["Confidentiality","Mutual confidentiality for 2 to 5 years.","Confidentiality that binds only us.","medium"],["Intellectual property","We own the deliverables created for us.","The supplier keeps ownership of deliverables made for us.","high"],["Data protection","Personal data is handled under Egypt's Personal Data Protection Law (No. 151 of 2020).","Personal data is shared with no data-protection clause.","high"],["Exclusivity","No exclusivity.","Exclusivity that binds us.","medium"]];
+let online = null;
+
+async function api(path, body, ms = 120000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(API + path, body ? { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal } : { headers: H, signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function setLive(on) { online = on; const l = $('#live'); l.className = 'live ' + (on ? 'on' : 'off'); l.querySelector('span').textContent = on ? 'n8n online · live' : 'n8n offline · recorded results'; }
+
+/* ---------- portfolio + playbook ---------- */
+function renderPlaybook(rows) { $('#pb').innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="r">${esc(r[2])}</td><td><span class="rk" style="background:${COL[r[3]] || COL.medium}">${esc(String(r[3]).toUpperCase())}</span></td></tr>`).join(''); }
+renderPlaybook(PLAYBOOK);
+async function loadPortfolio() {
+  try {
+    const p = await api('aqd-portfolio', null, 20000); setLive(true);
+    $('#pTotal').textContent = p.total; $('#pAvg').textContent = p.avg_score; $('#pClauses').textContent = p.clauses_checked;
+    const tot = Math.max(1, p.total), r = p.by_risk || {};
+    $('#pBar').innerHTML = ['high', 'medium', 'low'].map(k => `<i style="width:${(r[k] || 0) / tot * 100}%;background:${COL[k]}"></i>`).join('');
+    $('#pMix').textContent = `${r.high || 0} high · ${r.medium || 0} medium · ${r.low || 0} low`;
+    const max = Math.max(1, ...p.top_flags.map(f => f.n));
+    $('#pFlags').innerHTML = p.top_flags.length ? p.top_flags.map(f => `<div class="flag"><span>${esc(f.type)}</span><b>${f.n}</b><div class="b"><i style="width:${f.n / max * 100}%"></i></div></div>`).join('') : '<p class="upd">No red flags yet.</p>';
+    $('#pRecent').innerHTML = p.recent.map(x => `<tr><td><span class="dot" style="background:${COL[x.risk_level] || COL.medium}"></span>${esc(x.type)}</td><td class="upd">${esc(x.date)}</td><td>${x.risk_score}/100</td></tr>`).join('') || '<tr><td class="upd">No reviews yet.</td></tr>';
+    $('#pUpd').textContent = 'Live · updated ' + p.updated + ' Cairo time';
+    if (p.playbook?.length) renderPlaybook(p.playbook.map(x => [x.clause_type, x.standard, x.red_line, x.risk]));
+  } catch (e) {
+    setLive(false);
+    $('#pFlags').innerHTML = '<p class="upd">The n8n server is offline right now. Live numbers appear when it is back.</p>';
+    $('#pRecent').innerHTML = '<tr><td class="upd">Offline</td></tr>';
+  }
+}
+loadPortfolio();
+
+/* ---------- review ---------- */
+let stepTimer;
+function showSteps() {
+  $('#sheet').innerHTML = `<div class="empty"><div><h3>Reviewing…</h3><p>Gemini is reading the contract against the playbook.</p><ol class="steps" id="steps"><li><i></i>Reading the PDF</li><li><i></i>Finding the clauses</li><li><i></i>Checking 10 playbook rules</li><li><i></i>Scoring and writing redlines</li></ol></div></div>`;
+  const li = [...document.querySelectorAll('#steps li')]; let k = 0;
+  const go = () => { li.forEach((l, i) => l.className = i < k ? 'done' : i === k ? 'on' : ''); if (k < li.length - 1) { k++; stepTimer = setTimeout(go, 2300); } };
+  clearTimeout(stepTimer); go();
+}
+function fmtDate(d) { if (!d) return '—'; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function render(j, note) {
+  clearTimeout(stepTimer);
+  if (!j?.ok) { $('#sheet').innerHTML = `<div class="err"><b>Not reviewed.</b> ${esc(j?.error || 'Something went wrong.')}</div>`; return; }
+  const r = j.review, c = COL[r.risk_level] || COL.medium, pct = Math.min(100, r.risk_score) / 100;
+  const arc = `<svg viewBox="0 0 150 84"><path d="M12 78 A63 63 0 0 1 138 78" fill="none" stroke="#E2D8C6" stroke-width="12" stroke-linecap="round"/><path d="M12 78 A63 63 0 0 1 138 78" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct * 100} 100"/></svg>`;
+  const parties = (r.parties || []).map(p => esc(p.name) + (p.role ? ` <small style="color:var(--muted)">(${esc(p.role)})</small>` : '')).join('<br>') || '—';
+  const val = r.value !== '' && r.value != null ? Number(r.value).toLocaleString('en-US') + ' ' + esc(r.currency || '') : '—';
+  const order = { high: 0, medium: 1, low: 2 };
+  const clauses = [...(r.clauses || [])].sort((a, b) => order[a.risk] - order[b.risk]).map(x => `<div class="cl ${x.risk}"><header><span class="tag">${x.risk.toUpperCase()}</span><b>${esc(x.clause_type)}</b>${x.reference ? `<small>clause ${esc(x.reference)}</small>` : ''}</header>
+    ${x.suggested_redline ? `<div class="red"><small>SUGGESTED REDLINE</small><del>${esc(x.excerpt)}</del> <ins>${esc(x.suggested_redline)}</ins></div>` : `<q>${esc(x.excerpt)}</q>`}
+    ${x.issue ? `<div class="iss">⚠ ${esc(x.issue)}</div>` : `<div class="iss" style="color:var(--lo)">✓ ${esc(x.summary)}</div>`}</div>`).join('');
+  const obs = (r.obligations || []).map(o => `<li><small>${o.due_date ? fmtDate(o.due_date) : 'ongoing'} · ${o.party === 'us' ? 'we must' : 'they must'}${o.recurring && o.recurring !== 'none' ? ' · ' + esc(o.recurring) : ''}</small><div>${esc(o.obligation)}</div></li>`).join('');
+  const cleared = r.status === 'cleared';
+  $('#sheet').innerHTML = `${note ? `<div class="rec">${note}</div>` : ''}
+  <div class="rtop"><div><small>${esc(r.contract_id)} · ${esc(r.file_name)}</small><h3>${esc(r.title)}</h3><div class="ty">${esc(r.contract_type)}${r.language ? ' · ' + esc(r.language.toUpperCase()) : ''}</div><span class="stamp" style="color:${cleared ? 'var(--lo)' : 'var(--hi)'}">${cleared ? 'CLEARED TO SIGN' : 'SENT TO LEGAL'}</span></div>
+    <div class="gauge">${arc}<b style="color:${c}">${r.risk_score}</b><span style="color:${c}">${esc(r.risk_level)} risk</span></div></div>
+  <div class="terms"><div><small>Parties</small><b>${parties}</b></div><div><small>Starts</small><b>${fmtDate(r.effective_date)}</b></div><div><small>Ends</small><b>${fmtDate(r.end_date)}</b></div>
+    <div><small>Auto-renewal</small><b>${r.auto_renewal ? 'Yes' + (r.notice_days !== '' ? ` · ${r.notice_days} days' notice` : '') : 'No'}</b></div><div><small>Value</small><b>${val}</b></div><div><small>Governing law</small><b>${esc(r.governing_law || '—')}</b></div></div>
+  <ul class="sum">${(r.summary || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+  <h4 class="sub2">${(r.clauses || []).length} clauses checked · ${(r.clauses || []).filter(x => x.risk === 'high').length} high risk</h4>${clauses}
+  ${r.missing_protections?.length ? `<h4 class="sub2">Missing protections</h4><div class="miss">${r.missing_protections.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
+  ${obs ? `<h4 class="sub2">Obligations & deadlines</h4><ul class="tl">${obs}</ul>` : ''}`;
+  $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function recorded(which, why) {
+  const j = await fetch(`samples/sample-${which}-result.json`).then(r => r.json());
+  render(j, `${why} Showing a <b>recorded</b> result from the real workflow (${esc(j.recorded)}).`);
+}
+async function review(b64, name, sampleKey) {
+  showSteps();
+  try {
+    const j = await api('aqd-review', { pdf: b64, name });
+    setLive(true); render(j); loadPortfolio();
+  } catch (e) {
+    setLive(false);
+    if (sampleKey) recorded(sampleKey, 'The n8n server is offline right now.');
+    else render({ ok: false, error: 'The n8n server is offline right now, so live review is unavailable. Try a sample to see a recorded result.' });
+  }
+}
+const toB64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+async function useFile(f) {
+  if (!f) return;
+  if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return render({ ok: false, error: 'Please choose a PDF file.' });
+  if (f.size > 4 * 1024 * 1024) return render({ ok: false, error: 'The PDF is larger than 4 MB.' });
+  review(toB64(await f.arrayBuffer()), f.name);
+}
+$('#file').onchange = e => useFile(e.target.files[0]);
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => useFile(e.dataTransfer.files[0]));
+document.querySelectorAll('.sample').forEach(b => b.onclick = async () => {
+  const key = b.dataset.s, file = key === 'risky' ? 'sample-risky-service-agreement.pdf' : 'sample-balanced-supply-agreement.pdf';
+  if (online === false) return recorded(key, 'The n8n server is offline right now.');
+  const buf = await fetch('samples/' + file).then(r => r.arrayBuffer());
+  review(toB64(buf), file, key);
+});
+</script>
+</body>
+</html>
