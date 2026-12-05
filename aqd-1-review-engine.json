@@ -23,7 +23,7 @@
      ]
     }
    },
-   "id": "5920a793-1d56-45a6-907a-d565e32ff1f8",
+   "id": "99949ff1-3bf4-40d9-adc9-f50afeadd577",
    "name": "Engine Input",
    "type": "n8n-nodes-base.executeWorkflowTrigger",
    "typeVersion": 1.1,
@@ -36,7 +36,7 @@
    "parameters": {
     "jsCode": "// Only real PDFs up to 4 MB reach the AI.\nconst i = $json;\nconst b64 = String(i.pdf_b64 || '').replace(/^data:application\\/pdf;base64,/, '').replace(/\\s/g, '');\nif (!b64) return [{ json: { ok: false, error: 'No file was received.' } }];\nconst bytes = Math.floor(b64.length * 3 / 4);\nif (bytes > 4 * 1024 * 1024) return [{ json: { ok: false, error: 'The PDF is larger than 4 MB.' } }];\nif (!b64.startsWith('JVBER')) return [{ json: { ok: false, error: 'This file is not a PDF.' } }];\nreturn [{ json: { ok: true, pdf_b64: b64, bytes,\n  file_name: String(i.file_name || 'contract.pdf').slice(0, 120),\n  submitted_by: String(i.submitted_by || '').slice(0, 120),\n  submitter_email: String(i.submitter_email || '').slice(0, 160),\n  source: String(i.source || 'form').slice(0, 20) } }];"
    },
-   "id": "6e55cdb7-5a1d-4f5e-9c18-2bae6271def8",
+   "id": "dc71e1e8-95a2-4bf8-bb2e-fef7275c628f",
    "name": "Check File",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -56,7 +56,7 @@
      },
      "conditions": [
       {
-       "id": "2fd2e2c6-6e23-498c-a17e-27f04c673ca0",
+       "id": "4f2a8b74-76e7-4a93-b4bd-b5f128bead9e",
        "leftValue": "={{ $json.ok }}",
        "rightValue": "",
        "operator": {
@@ -70,7 +70,7 @@
     },
     "options": {}
    },
-   "id": "21cfb7b2-1aad-4e64-a94f-2c4aff7b77b1",
+   "id": "41e390a8-edc3-4d51-bd2e-5a87d4b16d2a",
    "name": "File OK?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -93,7 +93,7 @@
     },
     "options": {}
    },
-   "id": "8fae2fa0-d455-4e17-8ae9-723a45ec7669",
+   "id": "1dbcd9c2-9690-41e8-acd3-ff420d45bba3",
    "name": "Read Playbook",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -123,7 +123,7 @@
     },
     "options": {}
    },
-   "id": "a7324c3e-aafc-45e8-b397-da445d020e92",
+   "id": "e95bb1aa-96f9-45d5-81d6-ae06c7b878a7",
    "name": "Read Settings",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -143,7 +143,7 @@
    "parameters": {
     "jsCode": "const S = Object.fromEntries($('Read Settings').all().map(i => [String(i.json.key || '').trim(), String(i.json.value ?? '').trim()]).filter(r => r[0]));\n// The contract PDF goes to Gemini as a file (scanned and Arabic contracts work too), together with the company playbook.\nconst f = $('Check File').first().json;\nconst rules = $('Read Playbook').all().map(r => r.json).filter(r => r.clause_type);\nconst playbook = rules.map((r, i) => `${i + 1}. ${r.clause_type}: standard = ${r.company_standard} | red line = ${r.red_line} | risk if breached = ${r.risk_if_breached}`).join('\\n');\nconst company = S.company_name || 'our company';\nconst prompt = `You are a senior contract reviewer for ${company}, an Egyptian company. Review the attached contract (Arabic, English or mixed) against the company playbook below.\nReview it from the point of view of ${company} if it is a party; otherwise from the point of view of the customer (the party that receives the goods or services).\n\nCOMPANY PLAYBOOK\n${playbook}\n\nRules:\n- If the document is not a contract or agreement, set is_contract to false and leave the other fields empty.\n- For every clause that matches a playbook type, add an item to \"clauses\". Quote at most 240 characters from the contract in \"excerpt\" (keep the original language).\n- risk is \"high\" when a red line is crossed, \"medium\" when the clause is weaker than the standard, \"low\" when it meets the standard.\n- \"issue\" explains the problem in one plain-English sentence (\"\" when risk is low). \"suggested_redline\" gives replacement wording in the contract's language (\"\" when risk is low).\n- \"missing_protections\" lists playbook clause types that the contract does not cover at all.\n- \"obligations\" lists concrete duties with dates or deadlines (payments, deliveries, notices). Use YYYY-MM-DD for dates when they can be worked out, otherwise \"\".\n- Dates as YYYY-MM-DD. Numbers without separators. Write summary, issue and summaries in English.\n\nReturn only JSON with exactly this shape:\n{\"is_contract\":true,\"title\":\"\",\"contract_type\":\"\",\"language\":\"en\",\"parties\":[{\"name\":\"\",\"role\":\"\"}],\"effective_date\":\"\",\"end_date\":\"\",\"auto_renewal\":false,\"notice_days\":null,\"value\":null,\"currency\":\"EGP\",\"governing_law\":\"\",\"summary\":[\"\",\"\"],\"clauses\":[{\"clause_type\":\"\",\"reference\":\"\",\"excerpt\":\"\",\"summary\":\"\",\"risk\":\"low\",\"issue\":\"\",\"suggested_redline\":\"\"}],\"missing_protections\":[\"\"],\"obligations\":[{\"party\":\"us\",\"obligation\":\"\",\"due_date\":\"\",\"recurring\":\"none\"}]}`;\nreturn [{ json: { body: {\n  contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'application/pdf', data: f.pdf_b64 } }, { text: prompt }] }],\n  generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 8192 }\n} } }];"
    },
-   "id": "a703447f-14c9-45ce-b5aa-3fb74bdd8dc3",
+   "id": "8dddd0d8-d47b-4dc1-8b9c-49b287f76ab7",
    "name": "Build AI Request",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -165,7 +165,7 @@
      "timeout": 120000
     }
    },
-   "id": "3a73c007-b4ee-4985-a8be-e63c5904d3b0",
+   "id": "72ed3feb-d34d-45dc-ae55-dd33fe88a1ac",
    "name": "AI Review Contract",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -187,7 +187,7 @@
    "parameters": {
     "jsCode": "const S = Object.fromEntries($('Read Settings').all().map(i => [String(i.json.key || '').trim(), String(i.json.value ?? '').trim()]).filter(r => r[0]));\n// The AI reads the contract; this code checks its answer and decides the risk score.\nconst f = $('Check File').first().json;\nlet ai = null;\ntry { ai = JSON.parse(($json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').replace(/^```json\\s*|```\\s*$/g, '')); } catch (e) { ai = null; }\nif (!ai) return [{ json: { ok: false, error: 'The AI could not read this contract. Please try again.' } }];\nif (ai.is_contract === false) return [{ json: { ok: false, error: 'This document does not look like a contract.' } }];\nconst RISK = ['low', 'medium', 'high'];\nconst s = (v, n = 400) => String(v ?? '').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst d = v => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(v || '')) ? String(v) : '';\nconst rules = $('Read Playbook').all().map(r => r.json).filter(r => r.clause_type);\nconst ruleRisk = Object.fromEntries(rules.map(r => [String(r.clause_type).toLowerCase(), String(r.risk_if_breached || 'medium')]));\nconst clauses = (Array.isArray(ai.clauses) ? ai.clauses : []).slice(0, 20).map((c, i) => ({\n  clause_no: i + 1, clause_type: s(c.clause_type, 60) || 'Other', reference: s(c.reference, 60),\n  risk: RISK.includes(String(c.risk).toLowerCase()) ? String(c.risk).toLowerCase() : 'medium',\n  excerpt: s(c.excerpt, 260), summary: s(c.summary, 300), issue: s(c.issue, 300), suggested_redline: s(c.suggested_redline, 400)\n})).filter(c => c.excerpt || c.summary);\nconst missing = (Array.isArray(ai.missing_protections) ? ai.missing_protections : []).map(x => s(x, 60)).filter(Boolean).slice(0, 10);\nconst high = clauses.filter(c => c.risk === 'high').length, med = clauses.filter(c => c.risk === 'medium').length;\nconst missingHigh = missing.filter(m => (ruleRisk[m.toLowerCase()] || 'medium') === 'high').length;\nconst score = Math.min(100, high * 20 + med * 8 + missingHigh * 10 + (missing.length - missingHigh) * 4);\nconst level = score >= 60 ? 'high' : score >= 30 ? 'medium' : 'low';\nconst now = $now.setZone('Africa/Cairo');\nconst rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');\nconst id = 'AQD-' + now.toFormat('yyMMdd') + '-' + rnd(4);\nconst parties = (Array.isArray(ai.parties) ? ai.parties : []).slice(0, 4).map(p => ({ name: s(p.name, 120), role: s(p.role, 60) })).filter(p => p.name);\nconst obligations = (Array.isArray(ai.obligations) ? ai.obligations : []).slice(0, 15).map((o, i) => ({\n  obligation_id: id + '-O' + (i + 1), party: s(o.party, 60) || 'us', obligation: s(o.obligation, 300),\n  due_date: d(o.due_date), recurring: ['none', 'monthly', 'quarterly', 'yearly'].includes(o.recurring) ? o.recurring : 'none'\n})).filter(o => o.obligation);\nconst autoClear = Number(S.auto_clear_below || 30);\nreturn [{ json: { ok: true, review: {\n  contract_id: id, token: rnd(24), received_at: now.toFormat('yyyy-MM-dd HH:mm'),\n  source: f.source, submitted_by: f.submitted_by, submitter_email: f.submitter_email, file_name: f.file_name,\n  title: s(ai.title, 160) || f.file_name, contract_type: s(ai.contract_type, 80), language: s(ai.language, 10),\n  parties, effective_date: d(ai.effective_date), end_date: d(ai.end_date), auto_renewal: !!ai.auto_renewal,\n  notice_days: Number.isFinite(Number(ai.notice_days)) && ai.notice_days !== null ? Number(ai.notice_days) : '',\n  value: Number.isFinite(Number(ai.value)) && ai.value !== null ? Number(ai.value) : '', currency: s(ai.currency, 8) || 'EGP',\n  governing_law: s(ai.governing_law, 120), summary: (Array.isArray(ai.summary) ? ai.summary : [ai.summary]).map(x => s(x, 300)).filter(Boolean).slice(0, 5),\n  clauses, missing_protections: missing, obligations,\n  risk_score: score, risk_level: level, high_flags: high + missingHigh,\n  status: score < autoClear ? 'cleared' : 'pending_review'\n} } }];"
    },
-   "id": "d3a2a6bb-27c3-455e-850d-f8353902abeb",
+   "id": "b97ae387-58bc-487b-bf88-35fabbf0bda9",
    "name": "Validate Review",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -200,7 +200,7 @@
    "parameters": {
     "jsCode": "return [{ json: { ok: false, error: $json.error || 'The file could not be checked.' } }];"
    },
-   "id": "1a89c7fc-7bba-41c3-afae-1775da514551",
+   "id": "c4754b94-6df2-4e55-8e2b-102ca700eefe",
    "name": "File Problem",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,

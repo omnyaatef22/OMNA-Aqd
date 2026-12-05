@@ -62,7 +62,7 @@
      "appendAttribution": false
     }
    },
-   "id": "6a25672e-59e5-4687-8132-23c59548630e",
+   "id": "a1ef46ca-98ed-49c7-80d4-62a0a45dbbf5",
    "name": "Submit a Contract",
    "type": "n8n-nodes-base.formTrigger",
    "typeVersion": 2.5,
@@ -70,13 +70,13 @@
     0,
     0
    ],
-   "webhookId": "f32b4127-03cc-4958-a73c-fe295dc8ef9d"
+   "webhookId": "21a36400-ec8a-41cc-b4ab-f1ad6827d57a"
   },
   {
    "parameters": {
     "jsCode": "const bin = $input.first().binary || {};\nconst key = Object.keys(bin)[0];\nif (!key) return [{ json: { pdf_b64: '', file_name: '', name: $json.name, email: $json.email, department: $json.department } }];\nconst buf = await this.helpers.getBinaryDataBuffer(0, key);\nreturn [{ json: { pdf_b64: buf.toString('base64'), file_name: bin[key].fileName || 'contract.pdf', name: $json.name, email: $json.email, department: $json.department } }];"
    },
-   "id": "4ca11b7c-a294-4eaa-bc30-f97e022b6938",
+   "id": "af2c5a58-548a-4c53-a81a-7db055e53da7",
    "name": "Read Upload",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -162,7 +162,7 @@
      "waitForSubWorkflow": true
     }
    },
-   "id": "9223f69b-67ff-4344-88e2-a457317a3ca3",
+   "id": "c889fb2b-d06f-4871-8517-fa9530fbc66b",
    "name": "Review Contract",
    "type": "n8n-nodes-base.executeWorkflow",
    "typeVersion": 1.3,
@@ -182,7 +182,7 @@
      },
      "conditions": [
       {
-       "id": "4acbb198-19a2-473e-84fa-d92c8e925e56",
+       "id": "0d66d363-55d1-43e5-898e-d6bb9f60e421",
        "leftValue": "={{ $json.ok }}",
        "rightValue": "",
        "operator": {
@@ -196,7 +196,7 @@
     },
     "options": {}
    },
-   "id": "ba954a15-395f-4021-a73f-4fdbf562e757",
+   "id": "2bb0a656-ddba-4459-a1ac-be869da4f18c",
    "name": "Reviewed?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -209,7 +209,7 @@
    "parameters": {
     "jsCode": "const r = $json.review;\nreturn [{ json: { contract_id: r.contract_id, received_at: r.received_at, source: r.source, submitted_by: r.submitted_by, submitter_email: r.submitter_email,\n  file_name: r.file_name, title: r.title, contract_type: r.contract_type, parties: r.parties.map(p => p.name + (p.role ? ' (' + p.role + ')' : '')).join(' · '),\n  effective_date: r.effective_date, end_date: r.end_date, auto_renewal: r.auto_renewal ? 'yes' : 'no', notice_days: r.notice_days, value: r.value, currency: r.currency,\n  governing_law: r.governing_law, risk_score: r.risk_score, risk_level: r.risk_level, high_flags: r.high_flags, status: r.status, decision: '', decided_at: '',\n  token: r.token, summary: r.summary.join(' ') } }];"
    },
-   "id": "6d3dd430-ef04-40a4-bada-d36f761db414",
+   "id": "46c21cb8-927a-4a1c-854a-bf266216b821",
    "name": "Contract Row",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -243,7 +243,7 @@
      "useAppend": true
     }
    },
-   "id": "45321e8c-8335-4379-a98b-405cfa8558ea",
+   "id": "75f8a0c4-63fd-4a84-9217-19af050d5ba6",
    "name": "Save Contract",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -261,7 +261,7 @@
    "parameters": {
     "jsCode": "const r = $('Reviewed?').first().json.review;\nreturn r.clauses.map(c => ({ json: { contract_id: r.contract_id, ...c } }));"
    },
-   "id": "7b0cb3a0-6aca-499c-bb45-c2c66161939d",
+   "id": "f554cdea-f594-41d4-b5fa-57d1adbecdbe",
    "name": "Clause Rows",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -296,7 +296,7 @@
      "useAppend": true
     }
    },
-   "id": "ed2a3855-a01b-4591-8798-862e213d0327",
+   "id": "fc6fbfc3-d01e-498e-bf23-8da6a65611eb",
    "name": "Save Clauses",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -314,7 +314,7 @@
    "parameters": {
     "jsCode": "const r = $('Reviewed?').first().json.review;\nreturn r.obligations.map(o => ({ json: { obligation_id: o.obligation_id, contract_id: r.contract_id, party: o.party, obligation: o.obligation, due_date: o.due_date, recurring: o.recurring, status: 'open', last_reminded: '' } }));"
    },
-   "id": "1b90771d-4daa-47a7-b65f-d5d337dc6790",
+   "id": "8e94ce8d-a881-4376-9840-44abbd56f889",
    "name": "Obligation Rows",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -349,7 +349,7 @@
      "useAppend": true
     }
    },
-   "id": "8e4ab88d-85c9-47dd-8cdd-0ba13b5a2b49",
+   "id": "e8a37641-7712-41ba-a20c-6cf50d3b6486",
    "name": "Save Obligations",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -377,7 +377,7 @@
     },
     "options": {}
    },
-   "id": "a253467f-c823-4c4b-b809-9baddde6568e",
+   "id": "bdd45f75-fd12-4446-adfc-c81662706e8e",
    "name": "Read Settings",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -397,7 +397,7 @@
    "parameters": {
     "jsCode": "const S = Object.fromEntries($('Read Settings').all().map(i => [String(i.json.key || '').trim(), String(i.json.value ?? '').trim()]).filter(r => r[0]));\n// One review report: an HTML email for legal with decision buttons, a Telegram alert, and a receipt for the person who submitted it.\nconst r = $('Reviewed?').first().json.review;\nconst base = (S.n8n_base || '').replace(/\\/?$/, '/');\nconst link = d => base + 'webhook/aqd-decision?c=' + encodeURIComponent(r.contract_id) + '&d=' + d + '&t=' + r.token;\nconst esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst col = { high: '#C0392B', medium: '#B9770E', low: '#1E8449' };\nconst rows = r.clauses.map(c => `<tr><td style=\"padding:8px;border-bottom:1px solid #eee;vertical-align:top\"><b style=\"color:${col[c.risk]}\">${c.risk.toUpperCase()}</b></td><td style=\"padding:8px;border-bottom:1px solid #eee\"><b>${esc(c.clause_type)}</b> ${esc(c.reference)}<br><i style=\"color:#555\">“${esc(c.excerpt)}”</i>${c.issue ? '<br>⚠️ ' + esc(c.issue) : ''}${c.suggested_redline ? '<br>✏️ <span style=\"color:#1E8449\">' + esc(c.suggested_redline) + '</span>' : ''}</td></tr>`).join('');\nconst btn = (t, d, bg) => `<a href=\"${link(d)}\" style=\"display:inline-block;margin:4px 6px 4px 0;padding:10px 16px;border-radius:8px;background:${bg};color:#fff;text-decoration:none;font-weight:600\">${t}</a>`;\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:720px\">\n<h2 style=\"margin:0\">⚖️ ${esc(r.title)}</h2><p style=\"color:#555\">${esc(r.contract_id)} · ${esc(r.contract_type)} · from ${esc(r.submitted_by)}</p>\n<p style=\"font-size:18px\">Risk score <b style=\"color:${col[r.risk_level]}\">${r.risk_score}/100 (${r.risk_level})</b> · ${r.high_flags} high-risk flags</p>\n<ul>${r.summary.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>\n${r.missing_protections.length ? '<p><b>Missing protections:</b> ' + r.missing_protections.map(esc).join(', ') + '</p>' : ''}\n<table style=\"border-collapse:collapse;width:100%\">${rows}</table>\n<p style=\"margin-top:18px\">${btn('✅ Approve', 'approve', '#1E8449')}${btn('✏️ Request changes', 'changes', '#B9770E')}${btn('⛔ Reject', 'reject', '#C0392B')}</p>\n<p style=\"color:#888;font-size:12px\">Each button opens a confirmation page before anything is recorded.</p></div>`;\nconst tg = `⚖️ <b>${esc(r.title)}</b>\\n${r.contract_id} · ${esc(r.submitted_by)}\\nRisk <b>${r.risk_score}/100 (${r.risk_level})</b> · ${r.high_flags} high flags\\n` +\n  r.clauses.filter(c => c.risk === 'high').slice(0, 4).map(c => '🔴 ' + esc(c.clause_type) + ': ' + esc(c.issue)).join('\\n');\nconst receipt = `<div style=\"font-family:Arial,sans-serif\"><p>Hi ${esc(String(r.submitted_by).split(' · ')[0])},</p><p>We received <b>${esc(r.title)}</b> (${r.contract_id}). The AI review found a risk score of <b>${r.risk_score}/100</b>.</p>\n<p>${r.status === 'cleared' ? 'It meets the playbook, so it is <b>cleared to sign</b>.' : 'Legal is reviewing it now. You will get their decision by email.'}</p><p>— Aqd · Contract Review Desk</p></div>`;\nreturn [{ json: { legal_email: S.legal_email, chat: S.telegram_chat_id || '', html, tg, receipt, to: r.submitter_email,\n  subject: (r.risk_level === 'high' ? '🔴' : r.risk_level === 'medium' ? '🟠' : '🟢') + ' Contract review: ' + r.title + ' (' + r.risk_score + '/100)',\n  approve: link('approve'), changes: link('changes'), reject: link('reject') } }];"
    },
-   "id": "84209f46-9e65-4630-b6e6-e3839bd4407d",
+   "id": "26c390d1-cfdd-4bb9-bf5f-bc69ececb9c4",
    "name": "Build Notices",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -416,7 +416,7 @@
      "appendAttribution": false
     }
    },
-   "id": "587c6bd0-bd82-4358-90d4-3e6750a70752",
+   "id": "1de54ed7-6e45-4f0c-8e45-1388c102c492",
    "name": "Email Legal",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
@@ -441,7 +441,7 @@
      },
      "conditions": [
       {
-       "id": "9b5e6754-5c94-4418-a3b2-1b4da7abc346",
+       "id": "0063e165-d504-42ae-a2cb-79eafcd3ca13",
        "leftValue": "={{ !!$('Build Notices').first().json.chat }}",
        "rightValue": "",
        "operator": {
@@ -455,7 +455,7 @@
     },
     "options": {}
    },
-   "id": "35f3a300-0889-47ed-ba54-f245d4c657cc",
+   "id": "8a5c2934-ef9d-4a96-b48c-77e0acf604a1",
    "name": "Telegram Set?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -502,7 +502,7 @@
      "parse_mode": "HTML"
     }
    },
-   "id": "c00dc537-2c77-473c-acdc-8cb90e1327d4",
+   "id": "d0f039ae-c61c-400b-a328-5555ec1dbbf2",
    "name": "Alert Legal on Telegram",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -527,7 +527,7 @@
      "appendAttribution": false
     }
    },
-   "id": "e70739de-3ddf-43af-a7b9-4853fd10dd69",
+   "id": "e4aecdb2-5f63-4d8f-b0bf-dde639fcfbd8",
    "name": "Email Receipt",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
@@ -549,7 +549,7 @@
     "completionMessage": "={{ $('Reviewed?').first().json.review.status === 'cleared' ? 'This contract meets the playbook and is cleared to sign. A receipt is in your inbox.' : 'Legal has the full clause-by-clause report and will email you their decision. Reference: ' + $('Reviewed?').first().json.review.contract_id }}",
     "options": {}
    },
-   "id": "123c70da-5f6b-4e0f-898f-56f35b51a3dd",
+   "id": "b7cdecdb-a01e-4544-91d9-0ad29df92104",
    "name": "Show Result",
    "type": "n8n-nodes-base.form",
    "typeVersion": 2.5,
@@ -565,7 +565,7 @@
     "completionMessage": "={{ $json.error }}",
     "options": {}
    },
-   "id": "48241572-7135-4a7e-a0c9-e0630ccc35e2",
+   "id": "2d4f3147-27c1-440c-af78-69ec1e54e3c1",
    "name": "Show Problem",
    "type": "n8n-nodes-base.form",
    "typeVersion": 2.5,
@@ -581,7 +581,7 @@
     "responseMode": "responseNode",
     "options": {}
    },
-   "id": "be9e0355-7bb2-4092-b39a-2a392693eec3",
+   "id": "d74bb666-7ef8-43a6-9833-428bf8513351",
    "name": "Decision Link",
    "type": "n8n-nodes-base.webhook",
    "typeVersion": 2,
@@ -589,7 +589,7 @@
     0,
     520
    ],
-   "webhookId": "8d708158-7708-408a-bc64-85a439c74277"
+   "webhookId": "afe28a31-9d17-42db-95da-28d7ce1234ca"
   },
   {
    "parameters": {
@@ -598,7 +598,7 @@
     "responseMode": "responseNode",
     "options": {}
    },
-   "id": "21b3228e-458b-4c7d-a9b1-aeeade091d16",
+   "id": "55620f82-aa7b-4e21-8499-65a3c4424322",
    "name": "Decision Confirmed",
    "type": "n8n-nodes-base.webhook",
    "typeVersion": 2,
@@ -606,7 +606,7 @@
     0,
     760
    ],
-   "webhookId": "f1d8ab4b-98b6-4a96-aaac-4afc9f9f96cd"
+   "webhookId": "a8f1350b-9a0a-4907-bd91-f8f323d92dc2"
   },
   {
    "parameters": {
@@ -622,7 +622,7 @@
     },
     "options": {}
    },
-   "id": "c220510e-3222-4e1d-a555-3f0f3dc3b788",
+   "id": "65e64d59-79e3-4b3e-a82c-ea44070831db",
    "name": "Find Contract",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -651,7 +651,7 @@
     },
     "options": {}
    },
-   "id": "60fa6ee1-8de4-42d6-ae22-6a85f5bf3ac5",
+   "id": "94184fbf-a6b2-43f2-b9f4-3ae61a84bc30",
    "name": "Find Contract (confirm)",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -670,7 +670,7 @@
    "parameters": {
     "jsCode": "const page = (title, body, color = '#1E2A3A') => `<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Aqd</title>\n<style>body{margin:0;font-family:Georgia,serif;background:#F4EFE6;color:#1E2A3A;display:grid;place-items:center;min-height:100vh}main{max-width:520px;margin:24px;padding:34px;background:#FFFDF8;border:1px solid #E2D8C6;border-radius:6px;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)}\nh1{margin:0 0 6px;font-size:28px;color:${color}}p{font-family:Arial,sans-serif;line-height:1.5;color:#4A5568}button{font:600 16px Arial,sans-serif;padding:12px 20px;border:0;border-radius:6px;color:#fff;cursor:pointer}textarea{width:100%;box-sizing:border-box;min-height:80px;font:15px Arial,sans-serif;padding:10px;border:1px solid #E2D8C6;border-radius:6px}\nsmall{color:#8A7F6E;font-family:Arial,sans-serif}</style></head><body><main><small>عقد · AQD CONTRACT DESK</small><h1>${title}</h1>${body}</main></body></html>`;\nconst esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst LABEL = { approve: ['Approve', '#1E8449', 'approved'], changes: ['Request changes', '#B9770E', 'changes_requested'], reject: ['Reject', '#C0392B', 'rejected'] };\n\nconst q = $('Decision Link').first().json.query || {};\nconst c = $('Find Contract').all().map(i => i.json).find(r => r.contract_id === q.c);\nif (!c || !q.t || c.token !== q.t || !LABEL[q.d]) return [{ json: { html: page('Link not valid', '<p>This decision link is not valid or has expired.</p>', '#C0392B') } }];\nif (c.decision) return [{ json: { html: page('Already decided', `<p><b>${esc(c.title)}</b> was already marked <b>${esc(c.decision)}</b> on ${esc(c.decided_at)}.</p>`) } }];\nconst [lab, color] = LABEL[q.d];\nreturn [{ json: { html: page(lab + '?', `<p><b>${esc(c.title)}</b><br>${esc(c.contract_id)} · risk ${esc(c.risk_score)}/100 (${esc(c.risk_level)})</p>\n<form method=\"post\"><input type=\"hidden\" name=\"c\" value=\"${esc(c.contract_id)}\"><input type=\"hidden\" name=\"d\" value=\"${esc(q.d)}\"><input type=\"hidden\" name=\"t\" value=\"${esc(q.t)}\">\n<p><textarea name=\"note\" placeholder=\"Note for the requester (optional)\"></textarea></p><button style=\"background:${color}\">${lab}</button></form>`, color) } }];"
    },
-   "id": "9b2322f2-0c92-4303-a4d5-24e522667270",
+   "id": "64538ba3-1bca-4f82-83ea-f091684fbaca",
    "name": "Confirm Page",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -698,7 +698,7 @@
      }
     }
    },
-   "id": "66c9ace7-5b06-4893-ac26-c4ea2d1719c7",
+   "id": "d7010cdb-e1be-4a95-9e81-4becb0f46dc6",
    "name": "Show Confirm Page",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,
@@ -711,7 +711,7 @@
    "parameters": {
     "jsCode": "const page = (title, body, color = '#1E2A3A') => `<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Aqd</title>\n<style>body{margin:0;font-family:Georgia,serif;background:#F4EFE6;color:#1E2A3A;display:grid;place-items:center;min-height:100vh}main{max-width:520px;margin:24px;padding:34px;background:#FFFDF8;border:1px solid #E2D8C6;border-radius:6px;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)}\nh1{margin:0 0 6px;font-size:28px;color:${color}}p{font-family:Arial,sans-serif;line-height:1.5;color:#4A5568}button{font:600 16px Arial,sans-serif;padding:12px 20px;border:0;border-radius:6px;color:#fff;cursor:pointer}textarea{width:100%;box-sizing:border-box;min-height:80px;font:15px Arial,sans-serif;padding:10px;border:1px solid #E2D8C6;border-radius:6px}\nsmall{color:#8A7F6E;font-family:Arial,sans-serif}</style></head><body><main><small>عقد · AQD CONTRACT DESK</small><h1>${title}</h1>${body}</main></body></html>`;\nconst esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst LABEL = { approve: ['Approve', '#1E8449', 'approved'], changes: ['Request changes', '#B9770E', 'changes_requested'], reject: ['Reject', '#C0392B', 'rejected'] };\n\nconst b = $('Decision Confirmed').first().json.body || {};\nconst c = $('Find Contract (confirm)').all().map(i => i.json).find(r => r.contract_id === b.c);\nif (!c || !b.t || c.token !== b.t || !LABEL[b.d] || c.decision) return [{ json: { ok: false, html: page('Not recorded', '<p>This decision could not be recorded. It may already be decided.</p>', '#C0392B') } }];\nconst [lab, color, status] = LABEL[b.d];\nconst at = $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm');\nconst note = String(b.note || '').slice(0, 600);\nreturn [{ json: { ok: true, row: { contract_id: c.contract_id, status, decision: status, decided_at: at }, to: c.submitter_email, title: c.title, id: c.contract_id, label: lab, note,\n  html: page(lab + ' ✓', `<p>Recorded for <b>${esc(c.title)}</b> at ${at}. ${c.submitter_email ? 'The requester has been emailed.' : ''}</p>`, color) } }];"
    },
-   "id": "65600bc1-155f-4650-8189-b412da3e84b2",
+   "id": "e43aae16-2ba2-46b4-a276-921aa5af508e",
    "name": "Record Decision",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -731,7 +731,7 @@
      },
      "conditions": [
       {
-       "id": "b7546a75-7fe1-4acf-a18f-9a38b9e5c29b",
+       "id": "d5a3e0a0-c3e7-42d7-b135-5c54469a3a85",
        "leftValue": "={{ $json.ok }}",
        "rightValue": "",
        "operator": {
@@ -745,7 +745,7 @@
     },
     "options": {}
    },
-   "id": "5c9bc924-8adc-4ea8-adf0-0aea07414fd4",
+   "id": "f1489ffe-86bc-4635-a13d-d6e3bd03871c",
    "name": "Recorded?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -758,7 +758,7 @@
    "parameters": {
     "jsCode": "return [{ json: $json.row }];"
    },
-   "id": "25d7ce50-7c81-4886-ad17-15ab4c942b17",
+   "id": "9c3a41c7-0556-4721-a765-edab67d2cf32",
    "name": "Decision Row",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -792,7 +792,7 @@
     },
     "options": {}
    },
-   "id": "e0c6d28f-ce94-47ce-b0b9-79d26e7385c3",
+   "id": "0219c98e-f054-42cf-934e-a029663493ed",
    "name": "Update Contract",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -816,7 +816,7 @@
      "appendAttribution": false
     }
    },
-   "id": "c81a1df5-f552-4eb1-8a5c-522601ffd6e2",
+   "id": "3163fbf9-3823-47af-85ad-5f0e50e3a3e7",
    "name": "Email Decision",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
@@ -836,7 +836,7 @@
    "parameters": {
     "jsCode": "return [{ json: { html: $('Record Decision').first().json.html } }];"
    },
-   "id": "73cfeb76-af3d-463b-9008-2ae52cebf745",
+   "id": "da61a86f-7a3d-494a-ad64-941e8051151c",
    "name": "Done Page",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -864,7 +864,7 @@
      }
     }
    },
-   "id": "1e92b7ea-5e8f-44bf-84ca-63207f5e4744",
+   "id": "141998f2-d5a9-484c-8dfa-fdc74c72d1ec",
    "name": "Show Done Page",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,
@@ -892,7 +892,7 @@
      }
     }
    },
-   "id": "b46c98ab-52d6-4b4d-a1de-d2b844855570",
+   "id": "4ca2a84d-7dc9-48a3-840d-bb6fe9c79d55",
    "name": "Show Not Recorded",
    "type": "n8n-nodes-base.respondToWebhook",
    "typeVersion": 1.1,
