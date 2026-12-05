@@ -13,7 +13,7 @@
      ]
     }
    },
-   "id": "afc5f0d1-fdce-4f30-bfb3-ece1acae1bcf",
+   "id": "9b2b6f27-afaf-4ffa-b5d9-68cca37bb842",
    "name": "Every Morning 08:30",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.3,
@@ -36,7 +36,7 @@
     },
     "options": {}
    },
-   "id": "2fd63f20-2cc9-4439-b53e-6841e39897ae",
+   "id": "16b8541d-9441-4f05-ac5e-58d28127d0be",
    "name": "Read Obligations",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -66,7 +66,7 @@
     },
     "options": {}
    },
-   "id": "3b7e427b-cce9-4b03-b7ce-94767a2e6734",
+   "id": "888237b9-6515-4d84-91cf-c10d19cdc998",
    "name": "Read Contracts",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -96,7 +96,7 @@
     },
     "options": {}
    },
-   "id": "6f8cc615-1488-4a61-86de-8afbeec40eab",
+   "id": "fdc88897-b3b7-4ec8-b4bc-eec99cb0c442",
    "name": "Read Settings",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -116,7 +116,7 @@
    "parameters": {
     "jsCode": "const S = Object.fromEntries($('Read Settings').all().map(i => [String(i.json.key || '').trim(), String(i.json.value ?? '').trim()]).filter(r => r[0]));\n// Reminds legal 30, 7 and 1 days before each deadline, on the day, and every day once overdue.\nconst today = $now.setZone('Africa/Cairo').startOf('day');\nconst T = today.toFormat('yyyy-MM-dd');\nconst days = s => { const d = DateTime.fromISO(String(s || ''), { zone: 'Africa/Cairo' }); return d.isValid ? Math.round(d.startOf('day').diff(today, 'days').days) : null; };\nconst ping = n => n !== null && (n < 0 || [30, 7, 1, 0].includes(n));\nconst contracts = $('Read Contracts').all().map(i => i.json).filter(c => c.contract_id && c.source !== 'website' && !['rejected'].includes(c.status));\nconst byId = Object.fromEntries(contracts.map(c => [c.contract_id, c]));\nconst items = [], updates = [];\nfor (const o of $('Read Obligations').all().map(i => i.json)) {\n  if (!o.obligation_id || o.status !== 'open' || o.last_reminded === T || !byId[o.contract_id]) continue;\n  const n = days(o.due_date); if (!ping(n)) continue;\n  items.push({ n, kind: 'Obligation', title: byId[o.contract_id].title, text: `${o.party === 'us' ? 'We must' : 'They must'}: ${o.obligation}`, date: o.due_date });\n  updates.push({ obligation_id: o.obligation_id, last_reminded: T });\n}\nfor (const c of contracts) {\n  const end = days(c.end_date); if (end === null) continue;\n  const notice = Number(c.notice_days) || 0;\n  if (String(c.auto_renewal) === 'yes' && notice) { const n = end - notice; if (ping(n) && n >= -3) items.push({ n, kind: 'Renewal notice', title: c.title, text: `Last day to send notice so it does not renew automatically (${notice} days before the end).`, date: today.plus({ days: n }).toFormat('yyyy-MM-dd') }); }\n  if ([30, 7, 0].includes(end)) items.push({ n: end, kind: 'Contract ends', title: c.title, text: 'The contract reaches its end date.', date: c.end_date });\n}\nif (!items.length) return [];\nitems.sort((a, b) => a.n - b.n);\nconst when = n => n < 0 ? `${-n} days overdue` : n === 0 ? 'today' : `in ${n} days`;\nconst esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:680px\"><h2>⏰ Contract deadlines · ${T}</h2><table style=\"border-collapse:collapse;width:100%\">` +\n  items.map(i => `<tr><td style=\"padding:8px;border-bottom:1px solid #eee;white-space:nowrap;color:${i.n <= 0 ? '#C0392B' : i.n <= 7 ? '#B9770E' : '#555'}\"><b>${when(i.n)}</b><br><small>${i.date}</small></td><td style=\"padding:8px;border-bottom:1px solid #eee\"><b>${esc(i.kind)}</b> · ${esc(i.title)}<br>${esc(i.text)}</td></tr>`).join('') + '</table></div>';\nconst tg = '⏰ <b>Contract deadlines</b>\\n' + items.slice(0, 10).map(i => `${i.n <= 0 ? '🔴' : '🟠'} ${when(i.n)} · ${esc(i.kind)} · ${esc(i.title)}`).join('\\n');\nreturn [{ json: { html, tg, count: items.length, to: S.legal_email, chat: S.telegram_chat_id || '', updates } }];"
    },
-   "id": "c9681190-ab9c-45eb-8398-ef75404d3d71",
+   "id": "ce344887-a641-4ac1-a42f-a66304582596",
    "name": "Find Deadlines",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -135,7 +135,7 @@
      "appendAttribution": false
     }
    },
-   "id": "3589cea5-981b-43d6-b9e6-d97b31752dbd",
+   "id": "dbe5af09-f102-4109-9b1d-5c52ae161932",
    "name": "Email Deadlines",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
@@ -160,7 +160,7 @@
      },
      "conditions": [
       {
-       "id": "f9c9d77a-7273-45f2-ac5e-3836f5427110",
+       "id": "2c9776cf-0a0f-4bd4-8510-667a5b82073c",
        "leftValue": "={{ !!$('Find Deadlines').first().json.chat }}",
        "rightValue": "",
        "operator": {
@@ -174,7 +174,7 @@
     },
     "options": {}
    },
-   "id": "70460085-5071-4f39-91ba-f03ce897376e",
+   "id": "ae9c9ee6-494a-42b0-b751-6cfbd4062020",
    "name": "Telegram Set?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2.3,
@@ -192,7 +192,7 @@
      "parse_mode": "HTML"
     }
    },
-   "id": "86f83d41-27e9-48ba-bf62-0c89c632941a",
+   "id": "6a0c2f94-51a8-4226-a79b-c77a15b83e29",
    "name": "Deadlines on Telegram",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -211,7 +211,7 @@
    "parameters": {
     "jsCode": "return $('Find Deadlines').first().json.updates.map(u => ({ json: u }));"
    },
-   "id": "43d5b2db-f63b-4797-9362-5527c6c631ee",
+   "id": "25f293ed-5c32-4a17-bb6b-637e5eaa416b",
    "name": "Reminded Rows",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -245,7 +245,7 @@
     },
     "options": {}
    },
-   "id": "c2578701-ab97-4d1c-89e7-4df0ffab33fc",
+   "id": "634bee04-9fde-4a8d-b679-b300967f314e",
    "name": "Mark Reminded",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -273,7 +273,7 @@
      ]
     }
    },
-   "id": "3aa4b00d-318c-413d-982f-e1d472295fe8",
+   "id": "0305b483-f2a2-4451-8715-3f26ca31d2d7",
    "name": "Sunday 09:00",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.3,
@@ -296,7 +296,7 @@
     },
     "options": {}
    },
-   "id": "5b128341-65e5-4c29-8fa1-7c44200a81f0",
+   "id": "8c7d63eb-6100-4631-98e8-0821cebb4e5b",
    "name": "Report Contracts",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -326,7 +326,7 @@
     },
     "options": {}
    },
-   "id": "ddd76481-e607-4adf-82e2-2cf6e6459242",
+   "id": "127d4e40-4e6b-4577-b0ee-b17c57c7061f",
    "name": "Report Clauses",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -356,7 +356,7 @@
     },
     "options": {}
    },
-   "id": "7de756b6-b617-4c00-a93f-adfea9317a21",
+   "id": "ae6bfa72-eb2e-4544-bb2b-378f86e85af0",
    "name": "Report Settings",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -376,7 +376,7 @@
    "parameters": {
     "jsCode": "const S = Object.fromEntries($('Report Settings').all().map(i => [String(i.json.key || '').trim(), String(i.json.value ?? '').trim()]).filter(r => r[0]));\nconst today = $now.setZone('Africa/Cairo').startOf('day'), from = today.minus({ days: 7 }).toFormat('yyyy-MM-dd');\nconst all = $('Report Contracts').all().map(i => i.json).filter(c => c.contract_id && c.source !== 'website');\nconst week = all.filter(c => String(c.received_at) >= from);\nconst count = (arr, k) => arr.reduce((m, x) => (m[x[k]] = (m[x[k]] || 0) + 1, m), {});\nconst risk = count(all, 'risk_level'), status = count(all, 'status');\nconst value = all.filter(c => !['rejected'].includes(c.status)).reduce((s, c) => s + (Number(c.value) || 0), 0);\nconst ids = new Set(all.map(c => c.contract_id));\nconst flags = count($('Report Clauses').all().map(i => i.json).filter(c => ids.has(c.contract_id) && c.risk === 'high'), 'clause_type');\nconst top = Object.entries(flags).sort((a, b) => b[1] - a[1]).slice(0, 5);\nconst ends = all.filter(c => { const d = DateTime.fromISO(String(c.end_date || '')); const n = d.isValid ? d.diff(today, 'days').days : -1; return n >= 0 && n <= 60; });\nconst esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:680px\"><h2>⚖️ Weekly contract portfolio</h2>\n<p><b>${week.length}</b> new contracts this week · <b>${all.length}</b> in total · <b>${value.toLocaleString('en-US')}</b> EGP under contract</p>\n<p>Risk: 🔴 ${risk.high || 0} high · 🟠 ${risk.medium || 0} medium · 🟢 ${risk.low || 0} low<br>Waiting for legal: <b>${status.pending_review || 0}</b> · approved ${status.approved || 0} · changes requested ${status.changes_requested || 0} · rejected ${status.rejected || 0}</p>\n<p><b>Most common high-risk clauses:</b> ${top.map(([k, v]) => esc(k) + ' (' + v + ')').join(', ') || 'none'}</p>\n<p><b>Ending in the next 60 days:</b> ${ends.map(c => esc(c.title) + ' (' + c.end_date + ')').join(', ') || 'none'}</p></div>`;\nreturn [{ json: { html, to: S.legal_email } }];"
    },
-   "id": "da52c3a8-9a09-48fd-a085-afd55312b2f6",
+   "id": "2fa53b4d-15d2-489b-b015-c28bc61a20ac",
    "name": "Weekly Portfolio",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -395,7 +395,7 @@
      "appendAttribution": false
     }
    },
-   "id": "f59e0f83-b8cf-4e70-8392-fab1938b34b8",
+   "id": "5ecc70b2-9fee-4c38-89e0-2766cda26ea1",
    "name": "Email Portfolio",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
@@ -411,7 +411,7 @@
   },
   {
    "parameters": {},
-   "id": "35603580-b48d-442e-9946-a05ea89826ae",
+   "id": "5430fca3-1de7-485f-ab61-c522f94ea94c",
    "name": "When Any Aqd Workflow Fails",
    "type": "n8n-nodes-base.errorTrigger",
    "typeVersion": 1,
@@ -424,7 +424,7 @@
    "parameters": {
     "jsCode": "const e = $json.execution || {}, wf = $json.workflow || {};\nreturn [{ json: { time: $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm'), workflow: wf.name || '', node: e.lastNodeExecuted || '', message: String(e.error?.message || 'Unknown error').slice(0, 500) } }];"
    },
-   "id": "2b73f8dd-c77c-4ad3-b4c2-92d5a60bd0cc",
+   "id": "9dea8f62-a843-444a-89ab-02cc68e255f4",
    "name": "Error Row",
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
@@ -458,7 +458,7 @@
      "useAppend": true
     }
    },
-   "id": "e7bd9af8-7054-4faf-8dd7-3cb4d95c5329",
+   "id": "1722e23d-9a20-416b-b209-f798c5c7776b",
    "name": "Log Error",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -486,7 +486,7 @@
     },
     "options": {}
    },
-   "id": "b213fddc-b51e-48f4-b544-bdb31dd92095",
+   "id": "44c7f35c-daf5-4298-878c-71eb5e86d879",
    "name": "Alert Settings",
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.7,
@@ -512,7 +512,7 @@
      "appendAttribution": false
     }
    },
-   "id": "2f7ed155-2906-40a3-9235-5f47807edf08",
+   "id": "2baf1c8d-f4ce-478e-929a-2f583a02a431",
    "name": "Email Error",
    "type": "n8n-nodes-base.gmail",
    "typeVersion": 2.1,
