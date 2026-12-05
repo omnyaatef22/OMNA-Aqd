@@ -159,6 +159,35 @@ table.pb td.r{color:var(--hi)}
 .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
 .why div{padding-top:16px;border-top:2px solid var(--ink)}
 .why b{font:500 1.15rem/1.3 var(--serif)} .why p{margin-top:6px;font-size:.92rem;color:var(--muted)}
+/* workflow explorer (same as the other OMNA project pages) */
+.xhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 30px;margin:44px 0 16px}
+.xhead h3{font-size:1.9rem}.xhead p{color:var(--muted);max-width:56ch;font-size:.95rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{padding:8px 14px;border-radius:3px;border:1px solid var(--line2);background:var(--sheet);cursor:pointer;font:500 .88rem/1 var(--sans);color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.explorer{display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:hidden;background:var(--sheet);border:1px solid var(--ink)}
+.canvas{overflow:auto;background-color:#FBF8F1;background-image:radial-gradient(var(--line2) 1px,transparent 1.2px);background-size:20px 20px;min-height:440px;max-height:640px;border-right:1px solid var(--line)}
+.canvas svg{display:block}
+.node{cursor:pointer} .node rect.box{fill:var(--sheet);stroke:var(--line2);stroke-width:1.2;transition:stroke .2s,fill .2s}
+.node:hover rect.box,.node.sel rect.box{stroke:var(--ink);stroke-width:2}
+.node.run rect.box{stroke:var(--seal);stroke-width:2.5;fill:#FBEFEA}
+.node.dim{opacity:.35}
+.node text{fill:var(--ink);font:500 11.5px var(--sans)} .node text.ty{fill:var(--muted);font:400 9.5px var(--mono)} .node .gl{font:600 9px var(--mono)}
+.edge{fill:none;stroke:#8A7F6E;stroke-width:1.4;opacity:.55} .edge.run{stroke:var(--seal);opacity:1;stroke-width:2.2}
+.side{display:flex;flex-direction:column;min-width:0}
+.side .ctrl{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.side label{font:500 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.side select{width:100%;padding:8px 10px;border-radius:3px;border:1px solid var(--line2);background:#FBF8F1;font:inherit;font-size:.9rem;color:var(--ink)}
+.side .row{display:flex;gap:8px}.side .row .btn{padding:9px 14px;font-size:.85rem}
+.log{list-style:none;margin:0;padding:10px 0;flex:1;overflow:auto;background:#1E2A3A;color:#D9DEE6;font:400 .78rem/1.45 var(--mono);min-height:200px;max-height:460px}
+.log li{display:grid;grid-template-columns:14px 1fr;gap:8px;padding:3px 14px}
+.log li i{width:8px;height:8px;border-radius:50%;margin-top:5px;background:#D9A6AC}
+.log li .k{color:#fff} .log li .v{color:#9AA6B6}
+.log .empty{display:block;color:#9AA6B6;padding:6px 14px}
+.inspect{padding:16px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);font-size:.9rem}
+.inspect .ey{font:500 .68rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--seal)}
+.inspect .nt{color:var(--muted)}
+@media (max-width:900px){.explorer{grid-template-columns:1fr}.canvas{border-right:0;border-bottom:1px solid var(--line)}}
 footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 @media (max-width:980px){.hero .wrap,.desk,.pgrid{grid-template-columns:1fr}.up{position:static}.flow{grid-template-columns:1fr 1fr}.flow div{border-bottom:1px solid var(--line)}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid var(--line)}.why{grid-template-columns:1fr}.top nav{display:none}.doc{transform:none;margin:0 10px}.doc .note{right:-6px}}
@@ -240,6 +269,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     <div><span class="n">AQD 3</span><h3>Deadlines & reports</h3><p>Every morning it sends reminders 30, 7 and 1 days before deadlines, and renewal-notice warnings. Sunday brings a portfolio report. It also logs every error.</p><div class="c">21 nodes</div><a href="aqd-3-deadlines-reports-errors.json" download>Download JSON</a></div>
     <div><span class="n">AQD 4</span><h3>Website API</h3><p>The webhooks behind this page: a rate-limited live review and the anonymous portfolio.</p><div class="c">17 nodes</div><a href="aqd-4-website-live-api.json" download>Download JSON</a></div>
   </div>
+  <div class="xhead"><div><span class="kick">Watch a run</span><h3 style="margin-top:12px">The workflows, drawn from the live n8n files</h3></div>
+    <p>Pick a workflow and a starting trigger, then press Play to light up the path a run takes. Click any node to read what it does.</p></div>
+  <div class="tabs" role="tablist" id="wfTabs"></div>
+  <div class="explorer"><div class="canvas" id="canvas"><p class="upd" style="padding:20px">Loading the workflows…</p></div>
+    <div class="side"><div class="ctrl"><label for="startSel">Start from</label><select id="startSel"></select><div class="row"><button class="btn main" id="play" type="button">Play run</button><a class="btn" id="dl" href="#" download>Download JSON</a></div></div>
+      <ol class="log" id="log"><li class="empty">Press Play to follow a run.</li></ol><div class="inspect" id="inspect"></div></div></div>
   <div class="why">
     <div><b>Reads what people actually sign</b><p>Gemini receives the PDF itself, so scanned pages and Arabic contracts work. Code then checks every answer before anything is saved.</p></div>
     <div><b>Humans make the call</b><p>Low-risk contracts are cleared automatically. Everything else waits for legal, and each decision link opens a confirmation page, so email scanners can't approve by accident.</p></div>
@@ -358,6 +393,52 @@ document.querySelectorAll('.sample').forEach(b => b.onclick = async () => {
   const buf = await fetch('samples/' + file).then(r => r.arrayBuffer());
   review(toB64(buf), file, key);
 });
+
+/* ---------- workflow explorer (same as the other OMNA project pages) ---------- */
+const KIND={formTrigger:"Form",webhook:"Webhook",scheduleTrigger:"Schedule",errorTrigger:"On error",manualTrigger:"Manual",executeWorkflowTrigger:"Called by workflow"};
+const CAT=t=>/Trigger$|^webhook$/.test(t)?"trigger":/^(if|switch|filter|splitInBatches|merge|wait)$/.test(t)?"logic":/googleSheets|googleDrive|dataTable/i.test(t)?"data":/^httpRequest$/.test(t)?"ai":/telegram|gmail|form$|respondToWebhook/i.test(t)?"msg":t==="executeWorkflow"?"sub":"code";
+const GLY={trigger:["#B08D57","T"],ai:["#8C2F39","AI"],code:["#5C6676","JS"],logic:["#B9770E","IF"],data:["#1E8449","DB"],msg:["#2B5C8A","@"],sub:["#8C2F39","↳"]};
+const prettyType=t=>KIND[t]||t.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:ms));
+function wrap2(s,max=19){const w=s.split(" ");const L=[""];for(const x of w){if((L.at(-1)+" "+x).trim().length>max&&L.at(-1))L.push(x);else L[L.length-1]=(L.at(-1)+" "+x).trim()}if(L.length>2){L.length=2;L[1]=L[1].slice(0,max-1)+"…"}return L}
+let WFS=[], cur=null, playing=false;
+const shortName=w=>w.name.replace(/^Aqd \d · /,"");
+function draw(w){ cur=w; document.querySelectorAll("#wfTabs .tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.n===w.name));
+  const ns=w.nodes; const W=152,H=56,SX=1.15,SY=1.15,PAD=50;
+  const minX=Math.min(...ns.map(n=>n.x*SX)),minY=Math.min(...ns.map(n=>n.y*SY)); const pos={}; ns.forEach(n=>pos[n.n]={x:n.x*SX-minX+PAD,y:n.y*SY-minY+PAD});
+  const wd=Math.max(...Object.values(pos).map(q=>q.x))+W+PAD, ht=Math.max(...Object.values(pos).map(q=>q.y))+H+PAD;
+  let edges=""; w.edges.forEach(([s,t],i)=>{const a=pos[s],b=pos[t];if(!a||!b)return;let d;
+    const x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2; if(x2>x1+10){const c=Math.max(40,(x2-x1)/2);d=`M${x1},${y1} C${x1+c},${y1} ${x2-c},${y2} ${x2},${y2}`}else{const low=Math.max(a.y,b.y)+H+30;d=`M${x1},${y1} C${x1+50},${y1} ${x1+50},${low} ${x1},${low} L${x2},${low} C${x2-50},${low} ${x2-50},${y2} ${x2},${y2}`}
+    edges+=`<path class="edge" data-e="${i}" d="${d}"/>`});
+  const nodes=ns.map(n=>{const q=pos[n.n];const [col,gl]=GLY[CAT(n.t)];const L=wrap2(n.n);return `<g class="node" tabindex="0" role="button" aria-label="${esc(n.n)}" data-n="${esc(n.n)}" transform="translate(${q.x},${q.y})"><rect class="box" width="${W}" height="${H}" rx="6"/><rect x="9" y="${H/2-11}" width="22" height="22" rx="4" fill="${col}" opacity=".14"/><text class="gl" x="20" y="${H/2+3}" text-anchor="middle" fill="${col}">${gl}</text>${L.map((l,i)=>`<text x="38" y="${(L.length===1?24:18)+i*13}">${esc(l)}</text>`).join("")}<text class="ty" x="38" y="${H-9}">${esc(prettyType(n.t)).slice(0,24)}</text></g>`}).join("");
+  $("#canvas").innerHTML=`<svg width="${Math.round(wd*.78)}" height="${Math.round(ht*.78)}" viewBox="0 0 ${wd} ${ht}" role="img" aria-label="${esc(w.name)}">${edges}${nodes}</svg>`;
+  $("#canvas").querySelectorAll(".node").forEach(el=>{const f=()=>inspect(w,el.dataset.n,el);el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+  const starts=ns.filter(n=>CAT(n.t)==="trigger");
+  $("#startSel").innerHTML=starts.map(n=>`<option>${esc(n.n)}</option>`).join("");
+  $("#play").onclick=()=>play(w); const dl=$("#dl"); dl.href=w.file; dl.setAttribute("download",w.file);
+  $("#log").innerHTML=`<li class="empty">Press Play to follow a run.</li>`;
+  $("#inspect").innerHTML=`<b>${esc(w.name)}</b><span class="nt">${ns.length} nodes · ${w.active?"published":"run once by hand"} in n8n. Click a node to read about it.</span>`;
+}
+function describe(n){ const bits=[]; const k=prettyType(n.t); if(n.d) bits.push(n.d.slice(0,180)); if(n.form) bits.push("Form: "+(n.form.title||"")+" · "+n.form.fields.length+" fields"); if(n.hook) bits.push(n.hook.method+" /webhook/"+n.hook.path); return {k,txt:bits.join(" · ")} }
+function inspect(w,name,el){ const n=w.nodes.find(x=>x.n===name); document.querySelectorAll(".node.sel").forEach(x=>x.classList.remove("sel")); el.classList.add("sel"); const {k,txt}=describe(n);
+  const ins=w.edges.filter(e=>e[1]===name).map(e=>e[0]), outs=w.edges.filter(e=>e[0]===name).map(e=>e[1]);
+  $("#inspect").innerHTML=`<span class="ey">${esc(k)}</span><b>${esc(n.n)}</b>${txt?`<span class="nt">${esc(txt)}</span>`:""}${ins.length?`<span class="nt"><b>From:</b> ${ins.map(esc).join(", ")}</span>`:""}${outs.length?`<span class="nt"><b>To:</b> ${outs.map(esc).join(", ")}</span>`:""}`; }
+async function play(w){ if(playing) return; playing=true; $("#play").disabled=true;
+  const start=$("#startSel").value; const svg=$("#canvas svg"); svg.querySelectorAll(".node").forEach(g=>g.classList.add("dim")); svg.querySelectorAll(".edge").forEach(e=>e.classList.remove("run"));
+  $("#log").innerHTML=""; const seen=new Set([start]); let frontier=[start]; let stepN=0;
+  while(frontier.length&&stepN<60){ const next=[];
+    for(const name of frontier){ const g=svg.querySelector(`.node[data-n="${CSS.escape(name)}"]`); if(g){g.classList.remove("dim");g.classList.add("run");g.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"})}
+      const n=w.nodes.find(x=>x.n===name); const {k,txt}=describe(n); const li=document.createElement("li"); li.innerHTML=`<i></i><div><span class="k">${esc(name)}</span> <span class="v">· ${esc(txt||k)}</span></div>`; $("#log").appendChild(li); $("#log").scrollTop=1e6; stepN++;
+      w.edges.forEach((e,i)=>{ if(e[0]===name){ svg.querySelector(`.edge[data-e="${i}"]`)?.classList.add("run"); if(!seen.has(e[1])){seen.add(e[1]);next.push(e[1])} } });
+      await sleep(260); }
+    frontier=next; }
+  const li=document.createElement("li"); li.innerHTML=`<i style="background:#3CC293"></i><div><span class="k">Done</span> <span class="v">· ${stepN} nodes on this path</span></div>`; $("#log").appendChild(li);
+  playing=false; $("#play").disabled=false; }
+fetch("aqd.json").then(r=>r.json()).then(d=>{ WFS=d.projects["Aqd · Contract Review"]||[];
+  $("#wfTabs").innerHTML=WFS.map(w=>`<button class="tab" role="tab" type="button" data-n="${esc(w.name)}">${esc(shortName(w))}</button>`).join("");
+  $("#wfTabs").querySelectorAll(".tab").forEach(t=>t.onclick=()=>draw(WFS.find(w=>w.name===t.dataset.n)));
+  draw(WFS.find(w=>/Review Engine/.test(w.name))||WFS[0]);
+}).catch(()=>{ $("#canvas").innerHTML='<p class="upd" style="padding:20px">The workflow drawings could not be loaded.</p>'; });
 </script>
 </body>
 </html>
